@@ -227,12 +227,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <path d="M40.2466 17.2962C39.335 17.2962 38.3122 17.3578 37.1789 17.481C36.0456 17.6042 35.1341 17.789 34.4442 18.0354V28.605H25.5005V11.0872H34.2595L34.4442 12.0851C35.0848 11.7402 35.9225 11.4321 36.9573 11.1611C38.0167 10.8655 39.1132 10.7176 40.2466 10.7176V17.2962Z" fill="white"/>
 </svg>
 </div>
-    <button class="pav" id="who2" type="button" aria-label="Přepnout hráče"><span id="pav-i">B</span><i><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4h7l-2-2M10 8H3l2 2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></div>
+    <button class="pav" id="who2" type="button" aria-label="Přepnout hráče"><span class="rkring" aria-hidden="true"></span><span id="pav-i">B</span><i><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4h7l-2-2M10 8H3l2 2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></div>
   <h1 class="hello" id="hello">Ahoj!</h1>
   <div class="plab">TVŮJ POSTUP</div>
   <div class="pstats"><div><b id="st-streak">0</b><span>DNÍ V ŘADĚ</span></div><div><b id="st-mis">0</b><span>SPLNĚNÉ MISE</span></div><div><b id="st-rec">0</b><span>PŘÍKLADŮ CELKEM</span></div></div>
-  <div class="rank" id="rank"></div>
-  <div class="week" id="week"></div>
+    <div class="week" id="week"></div>
   <hr class="sep">
   <div class="wstars" id="wstars"></div>
   <h2 class="wtitle" id="wtitle">MATEMATICKÁ POLICIE<br>TĚ HLEDÁ!</h2>
@@ -269,6 +268,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 <section class="scr" id="s-profile">
   <form class="prof" id="prof">
+    <div class="rank pfrank" id="pf-rank"></div>
     <h2>Moje auto</h2>
     <label for="pf-name" class="kh">Jméno</label>
     <input id="pf-name" class="kh" maxlength="30" autocomplete="off">
@@ -955,7 +955,7 @@ function renderHome(){
   $('#wtitle').innerHTML=m.cell?'JSI V CELE!':'MATEMATICKÁ POLICIE<br>TĚ HLEDÁ!';
   const mz=d=>d===1?'misi':d<5?'mise':'misí';
   $('#wmsg').textContent=m.cell?'Uteč z cely: ještě '+(JAIL-m.st)+' správně za sebou.':m.n===0?(m.done?'Dnes máš '+m.done+' '+mz(m.done)+'. Dáš další?':'Vyřeš příklady a setřes ji.'):'Ještě '+hv(m.w)+' – dotáhni to!';
-  moveHint();const r=records(kid);$('#rank').innerHTML=rankHTML(r.mis);$('#st-streak').textContent=streak(kid);$('#st-mis').textContent=r.mis;$('#st-rec').textContent=kd.reduce((x,d)=>x+(d.n||0),0);
+  moveHint();const r=records(kid),rkk=rankOf(r.mis);$('#who2').style.setProperty('--rk',rkk.pct);$('#who2').title='Hodnost: '+rkk.name+(rkk.next?' – do hodnosti '+rkk.next.name+' zbývá '+rkk.left:'');$('#st-streak').textContent=streak(kid);$('#st-mis').textContent=r.mis;$('#st-rec').textContent=kd.reduce((x,d)=>x+(d.n||0),0);
   const td=today();
   $('#week').innerHTML=daysBack(7).map(d=>{const k=dstr(d),mm=dm[k],cls=mm&&mm.clean?'full':mm&&mm.n?'part':k===td?'today':'';
     return `<div class="${cls}${k===td?' td':''}"><span>${mm&&mm.clean?'<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0f0820" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':mm&&mm.n?mm.n:''}</span>${DN[d.getDay()]}</div>`}).join('');
@@ -969,7 +969,7 @@ let pfGrade=2;
 const pfGradeSet=g=>{pfGrade=g;document.querySelectorAll('#pf-grade button').forEach(x=>x.classList.toggle('on',+x.dataset.g===g));$('#pf-gnote').hidden=g===(base(kid).grade||2)};
 const AVS=['🏎️','🚗','🦊','🐯','🏍️','🚓','🛻','🚤','🚁','✈️','🦖','👾','🛸','🐉','🦄','👑'],COLS=['#ff8a3d','#19e3ff','#ffd23f','#2ee6a6','#b388ff','#ff6b6b','#4dabff','#ff9ad5','#9cff57'];
 let pfAv='',pfCol='';
-function pfPaint(){const rk=rankOf(records(kid).mis).i;$('#pf-av').innerHTML=AVS.map((a,i)=>{const need=avNeed(i),lock=need>rk&&a!==pfAv;return `<button type="button" data-a="${a}" class="${a===pfAv?'on':''}${lock?' lock':''}" ${lock?'disabled':''} aria-label="${lock?'Zamčeno do hodnosti '+RANKS[need].name:'Auto '+a}" title="${lock?'Od hodnosti '+RANKS[need].name:''}" style="--pk:${pfCol}">${lock?'<i>🔒</i>':''}${a}</button>`}).join('');
+function pfPaint(){const rmis=records(kid).mis,rk=rankOf(rmis).i;$('#pf-rank').innerHTML=rankHTML(rmis);$('#pf-av').innerHTML=AVS.map((a,i)=>{const need=avNeed(i),lock=need>rk&&a!==pfAv;return `<button type="button" data-a="${a}" class="${a===pfAv?'on':''}${lock?' lock':''}" ${lock?'disabled':''} aria-label="${lock?'Zamčeno do hodnosti '+RANKS[need].name:'Auto '+a}" title="${lock?'Od hodnosti '+RANKS[need].name:''}" style="--pk:${pfCol}">${lock?'<i>🔒</i>':''}${a}</button>`}).join('');
   $('#pf-col').innerHTML=COLS.map(c=>`<button type="button" data-c="${c}" class="${c===pfCol?'on':''}" style="--c:${c}" aria-label="Barva ${c}"></button>`).join('')}
 $('#pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfAv=b.dataset.a===pfAv?'':b.dataset.a;pfPaint()});
 $('#pf-col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfCol=b.dataset.c;document.documentElement.style.setProperty('--acc',pfCol);pfPaint()});
@@ -1352,6 +1352,8 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .how b{color:#fff}
 .newfam .priv{margin-top:12px;color:#cfc3ea;line-height:1.4}
 .movebox{display:block;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ff2e8833,#ffd23f26);border:1px solid #ffd23f66;color:#fff;text-decoration:none}.movebox b{display:block;font:400 18px Anton,Impact,sans-serif;letter-spacing:.02em;color:#ffd23f}.movebox span{display:block;margin-top:2px;font:500 14px/1.35 Barlow,sans-serif;color:#efe8ff}
+.pav .rkring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ffd23f calc(var(--rk,0)*1%),#ffffff33 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));pointer-events:none}
+.pfrank{margin:4px 0 18px}
 </style>
 </body>
 </html>
