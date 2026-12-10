@@ -143,6 +143,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <p class="psub">Klepni na svoje jméno.</p>
   <div class="kids" id="kids"></div>
   <p class="famnote" id="famnote"></p>
+  <a class="movebox" id="movebox" hidden target="_top"><b>Nová verze bez lišty Googlu</b><span>Otevři ji a přidej si ji na plochu telefonu (Sdílet → Přidat na plochu).</span></a>
   <button class="addp kh" id="addp"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M11 3v16M3 11h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Přidat hráče</button>
   <form class="card newp" id="newp" hidden>
     <h2>Nový hráč</h2>
@@ -443,7 +444,7 @@ window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})
 window.GMA_CALL=call;
 if(r){location.replace('rodic.html'+location.search);return}
 if(d){try{var LSf=localStorage.getItem('pc_fam');}catch(e){}
-  call('whoami',[d]).then(function(w){if(w&&w.fam){try{localStorage.setItem('pc_famname',JSON.stringify(w.fam))}catch(e){}window.BOOT.fam=w.fam;var n=document.getElementById('famnote');if(n&&/Rodina/.test(n.textContent))n.textContent=n.textContent.replace(/Rodina [^.]*\./,'Rodina '+w.fam+'.')}}).catch(function(){})}
+  call('whoami',[d]).then(function(w){if(w&&w.fam){try{localStorage.setItem('pc_famname',JSON.stringify(w.fam))}catch(e){}window.BOOT.fam=w.fam;var n=document.getElementById('famnote');var n=document.getElementById('famnote');if(n)n.textContent='Rodina '+w.fam+'. Další dítě přidá rodič ve svém přehledu.'}}).catch(function(){})}
 })();</script>
 <script>
 {
@@ -1039,7 +1040,8 @@ function snd(kind){if(!soundOn())return;const ac=au();if(!ac)return;const t=ac.c
 function kidDetail(id){const c=Object.assign({},base(id)||{},configs[id]||{}),m=Object.assign({},(base(id)||{}).mix,(configs[id]||{}).mix||{}),on=k=>(+m[k]||0)>0;
   const extra=on('lattice')?'Indické násobení':on('div')||on('div1d')?'Násobení a dělení':on('mul')||on('mul25')||on('mulseq')?'Násobilka':on('frac')||on('fracadd')||on('fracof')?'Zlomky':'Sčítání a odčítání';
   return 'Do '+(c.max||100)+' · '+extra}
-function renderKids(){
+function moveHint(){const mb=$('#movebox');if(!mb)return;const t=LS.get('pc_fam',null);const on=!(window.BOOT&&BOOT.pages)&&!!t;mb.hidden=!on;if(on)mb.href='https://negramod.github.io/grand-math-auto/?d='+encodeURIComponent(t)}
+function renderKids(){moveHint();
   const list=players.filter(p=>!p.deleted).map(p=>p.id).filter(known).map(id=>{const b=base(id);return{id,name:b.name,color:b.color,av:b.avatar||'',g:(b.grade||2)+'. třída',d:kidDetail(id)}});
   $('#kids').innerHTML=list.map(p=>`<button class="kid" data-kid="${esc(p.id)}" style="--k:${/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#ff2e88'}"><span class="av${p.av?' emo':''}">${esc(p.av||(p.name||'?').charAt(0).toUpperCase())}</span><span class="kt"><i>${esc(p.g)}</i><b>${esc(p.name)}</b><small>${esc(p.d)}</small></span><svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#ffffffb3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 }
@@ -1348,6 +1350,7 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .how li::before{content:counter(h);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff2e88,#ffd23f);color:#120a22;font:400 15px Anton,Impact,sans-serif}
 .how b{color:#fff}
 .newfam .priv{margin-top:12px;color:#cfc3ea;line-height:1.4}
+.movebox{display:block;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ff2e8833,#ffd23f26);border:1px solid #ffd23f66;color:#fff;text-decoration:none}.movebox b{display:block;font:400 18px Anton,Impact,sans-serif;letter-spacing:.02em;color:#ffd23f}.movebox span{display:block;margin-top:2px;font:500 14px/1.35 Barlow,sans-serif;color:#efe8ff}
 </style>
 </body>
 </html>
