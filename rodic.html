@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Přehled">
+<meta name="theme-color" content="#1a0d33">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" href="img/icon-180.png">
+
+<title>Grand Math Auto – centrála</title>
+<meta name="claude:search" content="Rodičovský přehled ve stylu noční herní centrály (Grand Math Auto) k dětské appce na počítání: kolik příkladů kluci denně spočítali, jak často napoprvé správně, vývoj za 14 dní, úspěšnost a čas podle typu příkladu a poslední chyby, u indického násobení i kde přesně chybují. Data čte z Google Sheetu a umí měnit obtížnost a skladbu denních příkladů. Vypadá jako čtverečkovaný školní sešit s kartou pro každé dítě.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pátrací centrála k dětské hře – věcná čísla v herním kabátě
+   IDEA: policejní centrála, která sleduje wanted level kluků
+   PICTURE: dnešní hvězdičky každého kluka a 14denní sloupce
+   COLOUR+TYPE: noční Miami – fialová, neonově růžová, západ slunce; Anton + Nunito
+   LAYOUT: jeden sloupec do 760 px, karty pod sebou */
+:root{color-scheme:dark;--bg:#1b0d33;--line:#ffffff1c;--ink:#fff;--mute:#d2c0ee;--card:#2a1550e8;--edge:#ffffff26;--ok:#2ee6a6;--bad:#ff3355;--pink:#ff2e88}
+html{background:#1b0d33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,#160a2c,#2a1052 40%,#5a1a5c 85%,#a8306a) fixed;min-height:100vh}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.app{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px;box-shadow:0 10px 30px #0006}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="assets">:root{--img-hero1:url("img/hero1.jpg");--img-hero2:url("img/hero2.jpg");--img-busted:url("img/busted.jpg");--img-spravne:url("img/spravne.jpg");--img-mise:url("img/mise.jpg");}</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.logo{font:400 clamp(44px,12vw,72px)/.9 Anton,Impact,sans-serif;background:linear-gradient(180deg,#ffd23f,#ff8a3d 45%,#ff2e88);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px #ff2e8866)}
+.head h1{font-size:clamp(22px,5vw,28px);margin:12px 0 4px;color:var(--mute);letter-spacing:.14em}
+.wl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}.wl .st{display:flex;gap:2px}.wl svg{width:28px;height:28px}.wl span{font-size:14px;color:var(--mute)}
+.linkbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.linkbox code{flex:1 1 260px;background:#0004;border:1px solid var(--edge);border-radius:12px;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.sbtn{min-height:44px;padding:0 18px;border-radius:12px;background:linear-gradient(180deg,#ff5aa5,var(--pink));color:#fff;font:400 18px Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 0 #8c0d4a}
+.alert{margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:2px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+</style>
+<header class="head">
+  <div class="glogo"><svg viewBox="0 0 120 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grand Math Auto">
+<path d="M104.515 0C106.556 0 108.211 1.65463 108.211 3.69572V27.3754C108.505 27.3575 108.801 27.3483 109.098 27.3483C112.066 27.3483 115.042 28.0289 117.181 30.1677C119.302 32.2887 120 35.2078 120 38.1399V48.9314C120 50.9725 118.345 52.6272 116.304 52.6272H107.361C106.856 52.6272 106.376 52.5257 105.938 52.3428C105.5 52.5256 105.019 52.6272 104.515 52.6272H95.5715C95.0061 52.6272 94.4705 52.4997 93.9914 52.2727C93.476 52.4279 92.9505 52.5591 92.4157 52.6661C91.258 52.8977 90.0083 52.9967 88.6972 52.9967C87.6498 52.9967 86.6007 52.9129 85.5872 52.7141C86.3403 53.739 86.9051 54.8946 87.2857 56.1558C87.6636 56.7355 87.8841 57.4272 87.8841 58.1707V69.6274C87.8841 71.6685 86.2294 73.3232 84.1884 73.3232H5.21118C3.17009 73.3232 1.51546 71.6685 1.51546 69.6274V58.1707C1.51546 56.6553 2.42777 55.3536 3.73289 54.7832V52.7011C3.73289 51.2311 4.60417 49.9007 5.95176 49.3133C7.30488 48.7235 8.86398 48.3363 10.5389 48.0851C12.1982 47.8155 13.8118 47.6747 15.3744 47.6747C17.6362 47.6748 19.7766 47.9867 21.7318 48.6954C22.3589 48.9149 22.9605 49.1789 23.5313 49.4887C23.9094 48.9973 24.408 48.6039 24.9833 48.3525V34.7267C24.3737 35.427 23.6483 36.0435 22.8351 36.5721L22.8355 36.5724C22.8349 36.5728 22.8342 36.5732 22.8337 36.5735C22.8273 36.5777 22.821 36.582 22.8146 36.5862L22.8142 36.5858C20.2246 38.2764 16.603 38.805 12.6762 38.805C11.7206 38.805 10.6717 38.7643 9.53596 38.6874C8.3667 38.6326 7.23326 38.5256 6.13799 38.3626C5.05894 38.2254 4.01297 38.0273 3.10996 37.7133C1.62414 37.1965 0.628344 35.7957 0.628344 34.2226V29.1225C0.628344 28.9498 0.640835 28.7787 0.664435 28.61C0.187806 27.6321 3.39341e-05 26.6008 0 25.6116C0 24.2843 0.335373 22.9696 1.09175 21.8141C0.357112 20.4103 0.110799 18.8566 0.110799 17.3699C0.11085 14.0497 1.41061 11.0838 4.32767 9.23099C6.83347 7.61563 9.98663 7.02186 13.3786 7.02186C13.9273 7.02187 14.5027 7.05144 15.0987 7.10343C15.7127 7.13246 16.3086 7.18707 16.8805 7.27306C17.1904 7.30508 17.5106 7.3431 17.8123 7.39143H24.6133C24.7619 7.39143 24.9095 7.40127 25.0554 7.41886C25.2014 7.40135 25.3498 7.39143 25.5004 7.39143H34.2594C34.7621 7.39143 35.2447 7.49261 35.6857 7.67727C35.7852 7.6496 35.8849 7.6218 35.9852 7.59535C37.3709 7.21077 38.795 7.02186 40.2465 7.02186C41.23 7.02186 42.1233 7.40662 42.7855 8.03313C43.6749 7.77649 44.623 7.58048 45.6114 7.43222C47.2706 7.16265 48.8839 7.02186 50.4465 7.02186C52.7084 7.02186 54.849 7.33375 56.8043 8.04251C57.4793 8.27878 58.1248 8.56656 58.7341 8.90762C59.4064 7.9886 60.4926 7.39143 61.7185 7.39143H70.1078C70.6189 7.39143 71.1089 7.49649 71.5558 7.68702C71.6929 7.64999 71.8308 7.6142 71.9694 7.57947C73.4095 7.1997 74.9136 7.02186 76.4645 7.02186C79.0763 7.02189 81.7756 7.70087 83.6751 9.81494C84.189 9.3742 84.7484 8.98026 85.3541 8.63838L85.5407 8.53552C87.4498 7.49605 89.5564 7.02188 91.7646 7.02186L91.8754 7.02294V3.69572C91.8754 1.65463 93.53 0 95.5711 0H104.515Z" fill="#120A22"/>
+<path d="M15.3745 51.3705C17.3208 51.3705 19.0331 51.6416 20.5113 52.1836C21.9896 52.701 23.1477 53.5143 23.9854 54.623C24.8231 55.707 25.2418 57.0991 25.2418 58.7991V69.2579H17.4071L17.0376 68.0012C16.4463 68.4693 15.6823 68.8636 14.7461 69.1839C13.8345 69.4795 12.7133 69.6274 11.3828 69.6274C10.2742 69.6274 9.25166 69.4305 8.31545 69.0363C7.3792 68.6421 6.62788 68.0136 6.0612 67.1512C5.49454 66.2889 5.21127 65.168 5.21126 63.7883C5.21126 61.8172 5.82721 60.3264 7.05912 59.3163C8.31567 58.3062 10.2374 57.8012 12.8243 57.8012H16.7416V57.6164C16.7416 57.3454 16.4831 57.1111 15.9657 56.914C15.4483 56.6923 14.6597 56.5816 13.6003 56.5816C12.664 56.5816 11.6415 56.668 10.5329 56.8404C9.44887 56.9882 8.41416 57.2099 7.42869 57.5056V52.7011C8.38956 52.2823 9.60902 51.9618 11.0872 51.74C12.5902 51.4937 14.0194 51.3705 15.3745 51.3705ZM15.1157 62.31C14.007 62.31 13.4526 62.7165 13.4526 63.5295C13.4526 64.3426 13.8838 64.749 14.7461 64.749C15.2142 64.749 15.596 64.6752 15.8917 64.5274C16.212 64.3796 16.4952 64.1823 16.7416 63.9359V62.31H15.1157Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M35.405 61.8664C35.405 62.6549 35.8118 63.0491 36.6249 63.0491C36.8958 63.0491 37.1914 62.975 37.5116 62.8272C37.8319 62.6794 38.0783 62.5071 38.2508 62.31V51.74H47.1945V69.2579H38.8051L38.6203 68.26C37.9797 68.6542 37.1543 68.9869 36.1441 69.2579C35.1586 69.5042 34.0746 69.6274 32.892 69.6274C30.9209 69.6274 29.3563 69.0484 28.1983 67.8904C27.0404 66.7324 26.4616 65.0446 26.4616 62.8272V51.74H35.405V61.8664Z" fill="white"/>
+<path d="M52.4425 31.044C54.5366 31.044 56.0519 31.5984 56.9881 32.7071C57.9244 33.7912 58.3924 35.4421 58.3924 37.6595V46.5296L58.5772 46.4924V51.74H62.1621L61.9773 58.1707H58.5772V61.9033C58.5772 62.9381 59.1563 63.4555 60.3143 63.4555C61.0283 63.4555 61.7207 63.3475 62.3917 63.1322C62.2142 62.3286 62.1253 61.4508 62.1253 60.499C62.1253 57.4685 63.0245 55.1894 64.8231 53.6619C66.6463 52.1344 69.4182 51.3705 73.1385 51.3705C80.5052 51.3705 84.1884 54.4134 84.1884 60.499C84.1884 66.5845 80.5052 69.6274 73.1385 69.6274C69.4181 69.6274 66.6463 68.8636 64.8231 67.336C63.722 66.4009 62.9587 65.1839 62.5317 63.6854V68.6295C61.768 68.9498 60.9549 69.1962 60.0927 69.3687C59.2303 69.5411 58.2323 69.6274 57.0989 69.6274C54.4134 69.6274 52.4917 68.9745 51.3337 67.6688C50.2004 66.363 49.6335 64.6014 49.6335 62.384V58.1707H47.5272V51.74H49.6335V38.7314C49.6335 38.3372 49.5597 38.0536 49.4119 37.8811C49.2887 37.7087 49.0175 37.6227 48.5988 37.6227C48.2046 37.6227 47.8597 37.7828 47.564 38.1031V48.9314H39.3227V38.5094C39.3226 37.9182 39.0515 37.6227 38.5095 37.6227C38.0414 37.6227 37.6224 37.8444 37.2528 38.2878V48.9314H28.6791V31.4136H36.9573L37.142 32.4855C37.8319 32.0913 38.6205 31.7586 39.5074 31.4876C40.3944 31.1919 41.4047 31.044 42.538 31.044C43.5727 31.044 44.3857 31.1798 44.977 31.4508C45.5929 31.7218 46.0979 32.1283 46.4921 32.6703C47.2805 32.1775 48.1429 31.7832 49.0791 31.4876C50.04 31.1919 51.1613 31.044 52.4425 31.044ZM73.1385 57.7643C72.5226 57.7643 72.0545 57.9614 71.7342 58.3555C71.4139 58.7497 71.2534 59.4642 71.2534 60.499C71.2534 61.5338 71.4139 62.2482 71.7342 62.6424C72.0545 63.0366 72.5225 63.2339 73.1385 63.2339C73.779 63.2339 74.2593 63.0366 74.5796 62.6424C74.8999 62.2482 75.0603 61.5337 75.0603 60.499C75.0603 59.4642 74.8999 58.7497 74.5796 58.3555C74.2593 57.9614 73.779 57.7644 73.1385 57.7643Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M69.1472 31.044C71.0935 31.044 72.8058 31.3151 74.284 31.8572C75.7623 32.3746 76.9204 33.1878 77.7581 34.2965C78.5957 35.3806 79.0144 36.7727 79.0144 38.4726V48.9314H71.1798L70.8102 47.6747C70.2189 48.1429 69.455 48.5372 68.5188 48.8574C67.6072 49.1531 66.486 49.301 65.1555 49.301C64.0468 49.301 63.0243 49.104 62.0881 48.7098C61.1519 48.3156 60.4006 47.6871 59.8339 46.8248C59.2672 45.9625 58.984 44.8415 58.9839 43.4618C58.9839 41.4908 59.5999 40 60.8318 38.9898C62.0883 37.9797 64.0101 37.4747 66.597 37.4747H70.5143V37.2899C70.5143 37.0189 70.2557 36.7847 69.7383 36.5876C69.2209 36.3659 68.4324 36.2552 67.3729 36.2552C66.4367 36.2552 65.4142 36.3415 64.3056 36.514C63.2216 36.6618 62.1868 36.8835 61.2014 37.1791V32.3747C62.1622 31.9559 63.3817 31.6353 64.8599 31.4136C66.3628 31.1672 67.7921 31.044 69.1472 31.044ZM68.8884 41.9836C67.7797 41.9836 67.2253 42.39 67.2253 43.2031C67.2253 44.0161 67.6565 44.4226 68.5188 44.4226C68.9869 44.4226 69.3687 44.3488 69.6643 44.201C69.9846 44.0532 70.2679 43.8558 70.5143 43.6095V41.9836H68.8884Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M104.515 32.0791C105.008 31.8081 105.661 31.5739 106.474 31.3768C107.312 31.1551 108.186 31.044 109.098 31.044C111.586 31.044 113.409 31.6231 114.567 32.7811C115.725 33.9391 116.304 35.7254 116.304 38.1399V48.9314H107.361V38.879C107.361 38.0414 106.954 37.6227 106.141 37.6227C105.895 37.6227 105.599 37.6965 105.254 37.8443C104.934 37.9921 104.687 38.1647 104.515 38.3618V48.9314H95.5715V27.9575C95.1435 28.198 94.6878 28.4019 94.204 28.5682C93.4403 28.8392 92.5163 28.9746 91.4323 28.9746C90.9999 28.9746 90.5809 28.9546 90.1756 28.9157V31.4136H93.7605L93.5757 37.8443H90.1756V41.5768C90.1756 42.6116 90.7546 43.1291 91.9126 43.1291C92.6764 43.1291 93.4156 43.0059 94.1301 42.7595V48.3031C93.3663 48.6234 92.5533 48.8698 91.691 49.0422C90.8287 49.2147 89.8306 49.301 88.6973 49.301C86.0118 49.301 84.0901 48.6481 82.9321 47.3424C81.7988 46.0366 81.2319 44.2749 81.2319 42.0575V37.8443H79.1256V31.4136H81.2319V28.605H73.508V18.4786C73.508 17.6903 73.1012 17.2962 72.2882 17.2962C72.0418 17.2963 71.7462 17.3701 71.4014 17.5178C71.0811 17.6657 70.8347 17.8383 70.6623 18.0354V28.605H61.7186V11.0872H70.1079L70.2927 12.0851C70.9333 11.7402 71.7957 11.4321 72.8797 11.1611C73.9884 10.8655 75.1835 10.7176 76.4646 10.7176C78.5587 10.7176 80.074 11.272 81.0103 12.3807C81.9712 13.4647 82.4514 15.1156 82.4514 17.3331V27.7294L85.5267 27.1069C85.0036 26.6325 84.5569 26.0608 84.1884 25.3896C83.4986 24.1331 83.1537 22.47 83.1537 20.4004C83.1537 18.2077 83.5233 16.3966 84.2624 14.9677C85.0016 13.5387 86.0118 12.4793 87.293 11.7895C88.5988 11.075 90.0893 10.7176 91.7647 10.7176C92.4052 10.7176 93.0828 10.7792 93.7973 10.9024C94.5118 11.0255 95.1031 11.186 95.5712 11.3831V3.69572H104.515V32.0791ZM94.0193 17.1115C93.4773 17.1115 93.0461 17.3823 92.7258 17.9242C92.4301 18.4662 92.2822 19.2671 92.2822 20.3264C92.2822 21.3859 92.4301 22.0265 92.7258 22.2483C93.0461 22.47 93.4773 22.581 94.0193 22.581C94.3641 22.581 94.6475 22.5316 94.8692 22.4331C95.0909 22.3345 95.3249 22.1991 95.5712 22.0267V17.6658C95.1277 17.2963 94.6105 17.1115 94.0193 17.1115Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M13.3787 10.7176C13.8221 10.7176 14.3149 10.7423 14.8569 10.7916C15.4236 10.8162 15.9411 10.8656 16.4092 10.9395C16.9018 10.9888 17.259 11.0379 17.4808 11.0872H24.6134L24.4658 16.3723H22.544C22.5932 16.5201 22.6427 16.705 22.6919 16.9267C22.7412 17.1237 22.7656 17.3086 22.7656 17.481C22.7655 19.2795 22.2728 20.6963 21.2873 21.7311C20.3264 22.7412 18.7126 23.2462 16.446 23.2462H15.5221C15.1526 23.2216 14.8323 23.1968 14.5614 23.1722C14.2164 23.1969 13.8959 23.2584 13.6003 23.357C13.3293 23.4309 13.1939 23.5911 13.1939 23.8374C13.1939 24.0345 13.2802 24.1702 13.4526 24.2441C13.6251 24.2934 13.8591 24.3181 14.1546 24.3181H17.2592C19.0823 24.3181 20.5481 24.7246 21.6568 25.5376C22.7656 26.326 23.3199 27.5827 23.3199 29.3073C23.3199 31.0073 22.4822 32.3994 20.8069 33.4834C19.1561 34.5675 16.4459 35.1093 12.6763 35.1093C11.814 35.1093 10.8409 35.0724 9.75692 34.9985C8.67284 34.9492 7.6379 34.8508 6.65237 34.7029C5.6669 34.5797 4.89081 34.4196 4.32414 34.2226V29.1225C4.98931 29.3443 5.77769 29.5165 6.68919 29.6397C7.6008 29.7875 8.53726 29.886 9.49815 29.9353C10.459 30.0092 11.3336 30.0465 12.122 30.0465C13.0582 30.0465 13.8837 30.0092 14.5982 29.9353C15.3127 29.8614 15.6701 29.7013 15.6701 29.4549C15.67 29.2579 15.5221 29.1346 15.2265 29.0854C14.9555 29.0607 14.5859 29.0486 14.1178 29.0486H9.90453C7.85964 29.0485 6.3075 28.7774 5.24807 28.2354C4.21331 27.6934 3.69584 26.8188 3.6958 25.6116C3.6958 24.7493 3.95436 24.0345 4.47176 23.4678C4.98916 22.8765 5.70396 22.4453 6.61556 22.1743C5.63004 21.6569 4.91524 21.0288 4.47176 20.2896C4.0283 19.5505 3.8066 18.5771 3.8066 17.3699C3.80664 15.0786 4.64433 13.4033 6.31962 12.3438C7.99501 11.2598 10.3482 10.7176 13.3787 10.7176ZM13.4526 15.4852C12.2454 15.4852 11.6416 15.9902 11.6416 17.0003C11.6416 17.493 11.7771 17.8626 12.048 18.109C12.319 18.3308 12.7874 18.4418 13.4526 18.4418C14.1424 18.4418 14.6106 18.3307 14.8569 18.109C15.1279 17.8873 15.2633 17.5176 15.2633 17.0003C15.2633 16.4583 15.1154 16.0765 14.8198 15.8548C14.5488 15.6085 14.0931 15.4852 13.4526 15.4852Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M50.4466 10.7176C52.393 10.7176 54.1055 10.9887 55.5838 11.5307C57.062 12.0481 58.2199 12.8614 59.0576 13.9701C59.8952 15.0542 60.3143 16.4462 60.3143 18.1462V28.605H52.4793L52.1097 27.3483C51.5184 27.8164 50.7545 28.2107 49.8183 28.531C48.9067 28.8266 47.7857 28.9746 46.4553 28.9746C45.3467 28.9746 44.3241 28.7776 43.3879 28.3834C42.4517 27.9892 41.7 27.3607 41.1333 26.4984C40.5667 25.6361 40.2834 24.5151 40.2834 23.1354C40.2834 21.1644 40.8993 19.6735 42.1313 18.6634C43.3878 17.6533 45.3095 17.1483 47.8964 17.1483H51.8141V16.9635C51.8141 16.6925 51.5552 16.4583 51.0378 16.2612C50.5204 16.0395 49.732 15.9288 48.6727 15.9288C47.7365 15.9288 46.714 16.0151 45.6054 16.1875C44.5213 16.3354 43.4864 16.557 42.5008 16.8527V12.0483C43.4617 11.6294 44.6814 11.3089 46.1597 11.0872C47.6626 10.8408 49.0916 10.7176 50.4466 10.7176ZM50.1878 21.6571C49.0792 21.6571 48.5248 22.0636 48.5248 22.8766C48.5248 23.6897 48.956 24.0961 49.8183 24.0961C50.2864 24.0961 50.6685 24.0224 50.9642 23.8745C51.2844 23.7267 51.5677 23.5294 51.8141 23.283V21.6571H50.1878Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M40.2466 17.2962C39.335 17.2962 38.3122 17.3578 37.1789 17.481C36.0456 17.6042 35.1341 17.789 34.4442 18.0354V28.605H25.5005V11.0872H34.2595L34.4442 12.0851C35.0848 11.7402 35.9225 11.4321 36.9573 11.1611C38.0167 10.8655 39.1132 10.7176 40.2466 10.7176V17.2962Z" fill="white"/>
+</svg>
+</div>
+  <h1 id="ptitle">Přehled rodiny</h1>
+  <p class="mute small" id="status">Načítám výsledky z Google Sheetu…</p>
+  <div class="linkbox" id="linkbox" hidden><code id="kidlink"></code><button class="sbtn" id="copy">Poslat odkaz dětem</button></div>
+  <div class="alert" id="alert" hidden></div>
+</header>
+
+<style>
+.kcard{margin-top:18px;border-top:6px solid var(--k);box-shadow:0 0 28px color-mix(in srgb,var(--k) 25%,transparent),0 10px 30px #0006}
+.kcard h2{font-size:38px;color:var(--k)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpis div{background:#ffffff10;border-radius:14px;padding:10px 8px;text-align:center}
+.kpis b{display:block;font:600 26px Fredoka,sans-serif}.kpis span{font-size:12px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0 2px}
+.bars div{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.bars i{display:block;width:100%}.bars .g{background:var(--ok);border-radius:0 0 4px 4px}.bars .r{background:var(--bad);border-radius:4px 4px 0 0}
+.bars .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--mute)}
+.blab{display:flex;gap:4px;font-size:11px;color:var(--mute);text-align:center}.blab span{flex:1}
+.trow{display:grid;grid-template-columns:9em 1fr 3.2em 3.4em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.meter{height:10px;background:#ffffff1a;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--k)}
+.trow .r{text-align:right;white-space:nowrap}
+.mist{list-style:none;padding:0;margin:6px 0 0;font-size:14px}.mist li{padding:6px 0;border-bottom:1px dashed var(--edge)}
+.mist b{font-family:Fredoka;font-weight:600;font-size:16px}
+h3{font-size:19px;margin:18px 0 4px}
+details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:44px;display:flex;align-items:center}
+.set{display:grid;grid-template-columns:1fr 6em;gap:8px 12px;align-items:center;font-size:15px}
+.set input{font:600 16px Fredoka;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);padding:0 10px;text-align:center}
+.set .save{grid-column:1/-1;min-height:50px;border-radius:14px;color:#fff;font:600 19px Fredoka;background:var(--k)}
+.ai{margin-top:18px;border-top:6px solid var(--pink);background:linear-gradient(180deg,#ff2e8826,var(--card) 140px)}
+.ai h2{font-size:26px;display:flex;align-items:center;gap:10px}.ai h2 i{font-style:normal;font-size:13px;font-family:Nunito;color:var(--mute);font-weight:600}
+.aitext{white-space:pre-wrap;margin-top:10px;font-size:16px;line-height:1.6}
+.aibar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ghost{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff12;font:600 15px Nunito}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.tbl th{font-weight:600;color:var(--mute);text-align:left;font-size:12px;padding:4px 6px;border-bottom:2px solid var(--edge)}
+.tbl td{padding:6px;border-bottom:1px dashed var(--edge)}.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.ins{list-style:none;padding:0;margin:6px 0 0}.ins li{padding:8px 10px;margin:6px 0;border-radius:10px;background:#ffffff10;border-left:3px solid var(--k);font-size:14px}
+.ins li b{font-family:Fredoka;font-weight:600}
+.today{max-height:340px;overflow:auto}
+.catc{margin-top:18px;border-top:6px solid #ffd23f}.catc h2{font-size:26px}
+.catwrap{overflow-x:auto;margin-top:8px}
+.cat{width:100%;border-collapse:collapse;font-size:14px}.cat th{font:400 16px Anton,Impact,sans-serif;letter-spacing:.04em;text-align:left;padding:6px;border-bottom:2px solid var(--edge)}
+.cat td{padding:7px 6px;border-bottom:1px dashed var(--edge);vertical-align:middle}.cat .kc{text-align:center;white-space:nowrap;width:1%}
+.cat .gr td{font:400 18px Anton,Impact,sans-serif;letter-spacing:.06em;color:#ffd23f;padding-top:16px;border-bottom:2px solid var(--edge)}
+.cat .ex{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.cat .tot td{font:400 19px Anton,Impact,sans-serif;border-bottom:0}
+.tog{display:inline-block;position:relative;width:44px;height:28px;vertical-align:middle;cursor:pointer}.tog input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tog span{position:absolute;inset:0;border-radius:99px;background:#ffffff24;transition:background .15s}.tog span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.tog input:checked+span{background:var(--k)}.tog input:checked+span::after{transform:translateX(16px)}.tog input:focus-visible+span{outline:3px solid var(--k);outline-offset:2px}
+.cnt{width:3.2em;min-height:36px;margin-left:6px;border-radius:10px;border:1px solid var(--edge);background:#0004;color:var(--ink);font:600 15px Fredoka;text-align:center}.cnt:disabled{opacity:.35}.cnt.wide{width:5em;margin:0}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trow{grid-template-columns:7em 1fr 2.8em 3em;font-size:13px}}
+</style>
+<section class="card ai" id="ai" hidden>
+  <h2>Shrnutí od AI <i id="ai-when"></i></h2>
+  <div class="aitext" id="ai-text">Až se načtou výsledky, napíšu, jak dětem počítání jde.</div>
+  <div class="aibar"><button class="ghost" id="ai-go" hidden>Vytvořit nové shrnutí</button><span class="small mute" id="ai-note"></span></div>
+</section>
+<main id="kids"></main>
+<section class="card fam" id="fam">
+  <h2>Děti v rodině</h2>
+  <p class="small mute">Jméno a třída. Při změně třídy se dítěti nastaví výchozí úlohy pro tu třídu (pak je můžete upravit níž).</p>
+  <div id="fam-list"></div>
+  <form class="famadd" id="famadd"><input id="fa-name" maxlength="30" placeholder="Jméno dalšího dítěte" aria-label="Jméno dalšího dítěte"><select id="fa-grade" aria-label="Třída"><option value="1">1. třída</option><option value="2" selected>2. třída</option><option value="3">3. třída</option><option value="4">4. třída</option><option value="5">5. třída</option></select><button class="sbtn" type="submit">Přidat</button></form>
+  <p class="small" id="fam-msg"></p>
+</section>
+<section class="card catc" id="cat">
+  <h2>Úlohy podle ročníků</h2>
+  <p class="small mute">Zaškrtněte, co má které dítě dostávat, a kolik takových příkladů denně. Uloží se a appka si to u dítěte načte při dalším otevření.</p>
+  <div class="catwrap" id="cat-body"></div>
+  <div class="aibar"><button class="sbtn" id="cat-save">Uložit</button><button class="ghost" id="cat-reset">Zahodit změny</button><span class="small mute" id="cat-msg"></span></div>
+</section>
+
+
+</div>
+<script>(function(){
+var API='https://script.google.com/macros/s/AKfycby-7pYxR68D-F2XxLcKizzqFdbVD0vFtktdcN6fbxvHM6CHFsuUQMzqphRGUvtmIhcCAw/exec';
+var q=new URLSearchParams(location.search),d=q.get('d'),r=q.get('r');
+window.BOOT={mode:d?'kid':r?'parent':'none',token:d||r||'',url:location.origin+location.pathname,pages:1};
+function call(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow'})
+  .then(function(x){if(!x.ok)throw new Error('Server neodpovídá ('+x.status+')');return x.json()}).then(function(j){if(!j.ok)throw new Error(j.e||'Chyba serveru');return j.r})}
+function runner(){var ok=function(){},ko=function(){};var p=new Proxy({},{get:function(t,k){
+  if(k==='withSuccessHandler')return function(f){ok=f;return p};if(k==='withFailureHandler')return function(f){ko=f;return p};
+  return function(){var a=[].slice.call(arguments);call(k,a).then(function(x){ok(x)},function(e){ko(e)})}}});return p}
+window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})}};
+window.GMA_CALL=call;
+
+})();</script>
+<script>
+{
+const SHEET='1iI5TinKJIYv_J4518j8l2D3GPC2eziBMf5LxM5Qdiqc',GS='Google Sheets';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKILLS=[
+  ['cmp',1,'Porovnávání čísel','34 ○ 51 → < = >'],['add20',1,'Sčítání do 20','8 + 7'],['sub20',1,'Odčítání do 20','15 − 9'],['seq',1,'Číselná řada','2, 4, 6, 8, ?'],
+  ['add',2,'Sčítání (do „počítá do“)','36 + 27'],['sub',2,'Odčítání (do „počítá do“)','52 − 18'],['addx',2,'Sčítání přes desítku','48 + 7'],['subx',2,'Odčítání přes desítku','41 − 6'],['missing',2,'Rovnice (+ a −)','12 + □ = 24'],['mulseq',2,'Násobilková řada – doplň chybějící','5, 10, □, 20 … 50'],['sipky',2,'Šipky (Hejný)','5 →+3→ □ →−2→ □'],['pavucina',2,'Pavučiny (Hejný)','střed 7, šipky +3, −2, +5'],['pyramida',2,'Součtové trojúhelníky (Hejný)','dole 4, 6, 3 → nahoru'],['mul25',2,'Násobilka 2, 3, 4, 5, 10','4 × 5'],['dbl',2,'Dvojnásobek a polovina','polovina z 36'],
+  ['mul',3,'Násobilka celá','7 × 8'],['div',3,'Dělení v oboru násobilky','56 : 7'],['divr',3,'Dělení se zbytkem','23 : 4 = 5 zb. 3'],['lattice',3,'Indické násobení','47 × 6 v mřížce'],['mul1d',3,'Násobení zpaměti','23 × 4'],['add1000',3,'Sčítání a odčítání do 1000','348 + 275'],['round10',3,'Zaokrouhlování na desítky','347 ≈ 350'],['order',3,'Pořadí operací','3 + 4 × 2'],['missmul',3,'Rovnice s násobením','□ × 4 = 28'],
+  ['mulbig',4,'Násobení trojciferného čísla','234 × 3'],['div1d',4,'Dělení jednociferným','156 : 4'],['round100',4,'Zaokrouhlování na stovky','2 470 ≈ 2 500'],['fracof',4,'Zlomek z čísla','¾ z 20'],['fracpic',4,'Jaký zlomek je vybarvený','obrázek → 3/8'],
+  ['fracadd',5,'Sčítání zlomků se stejným jmenovatelem','2/7 + 3/7'],['add10000',5,'Sčítání a odčítání do 10 000','4 568 + 2 375']
+];
+const TL=Object.fromEntries(SKILLS.map(x=>[x[0],x[2].replace(/ \(.*\)$/,'')]));
+const ORDER=SKILLS.map(x=>x[0]);
+const BASE_KIDS={
+  barnabas:{name:'Barnabáš',color:'#ff8a3d',max:100,mix:{add:1,sub:1,missing:2,mul:3,lattice:3,div:0,mulseq:2,sipky:1,pavucina:1,pyramida:1},latA:99,latB:9,grade:3},
+  mikulas:{name:'Mikoláš',color:'#19e3ff',max:50,mix:{add:4,sub:4,missing:2,mul:0,lattice:0,div:0,mulseq:2,sipky:1,pavucina:1,pyramida:1},latA:99,latB:9,grade:2}
+};
+// výchozí úlohy pro nové hráče podle třídy – stejné jako v appce
+const GRADE_DEF={1:{max:20,mix:{add20:3,sub20:3,cmp:2,seq:2}},2:{max:100,mix:{add:2,sub:2,addx:1,subx:1,missing:2,mul25:2,mulseq:2,sipky:1,pavucina:1,pyramida:1}},3:{max:100,mix:{add:1,sub:1,missing:2,mul:3,div:2,mulseq:2,mul1d:1,sipky:1,pavucina:1,pyramida:1}},4:{max:1000,mix:{mul:2,div:2,mulbig:2,div1d:2,round100:1,fracof:1,add1000:1}},5:{max:10000,mix:{add10000:2,mulbig:2,div1d:2,fracadd:2,fracpic:1,round100:1}}};
+let KIDS={},cfgRow={},cfgLast=4;
+function setPlayers(v){const k2={};v.slice(1).forEach(r=>{if(!r||!r[0])return;if(r[5]){delete k2[r[0]];return}
+  if(BASE_KIDS[r[0]]){k2[r[0]]=Object.assign({},BASE_KIDS[r[0]],{name:r[1]||BASE_KIDS[r[0]].name,grade:+r[2]||BASE_KIDS[r[0]].grade,color:/^#[0-9a-f]{6}$/i.test(r[3]||'')?r[3]:BASE_KIDS[r[0]].color,avatar:r[6]||''});return}
+  if(k2[r[0]])return;const g=+r[2]||2,d=GRADE_DEF[g]||GRADE_DEF[2];
+  k2[r[0]]={name:r[1]||r[0],color:/^#[0-9a-f]{6}$/i.test(r[3]||'')?r[3]:'#ffd23f',max:d.max,mix:Object.assign({},d.mix),latA:99,latB:9,grade:g,avatar:r[6]||''}});KIDS=k2}
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date());
+const daysBack=n=>{const out=[],d=new Date();for(let i=n-1;i>=0;i--)out.push(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i));return out};
+let rows=[],sum=[],sumLoaded=false,configs={},kidUrl='',mcp=null,loaded=false;
+
+const valuesOf=pl=>{if(typeof pl==='string'){try{pl=JSON.parse(pl)}catch(e){return[]}}return (pl&&(pl.values||(pl.content&&pl.content.values)))||[]};
+function cfg(k){const b=KIDS[k],o=configs[k]||{};return Object.assign({},b,o,{mix:Object.assign({},b.mix,o.mix||{})})}
+const target=k=>{const m=cfg(k).mix;return ORDER.reduce((s,t)=>s+(+m[t]||0),0)||10};
+// souhrn po dnech (tabulka „souhrn“ – počítá ji server při každém uložení)
+function parseSum(v){return v.filter(r=>r&&r[0]&&r[0]!=='kid'&&r[1]).map(r=>({kid:r[0],date:r[1],n:+r[2]||0,ok:+r[3]||0,w:+r[4],mn:+r[5]||0,done:+r[6]||0,row:+r[7]||0}))}
+// detailní příklady jen od řádku, kde začíná období posledních 14 dní
+function parseRows(v){
+  return v.filter(r=>r&&r[1]&&r[1]!=='kid').map(r=>({time:(r[0]||'').slice(11,16),kid:r[1],date:r[2]||'',t:r[3],q:r[4]||'',ans:r[5]||'',given:r[6]||'',ok:r[7]==='1',ms:+r[8]||0,lm:r[3]==='lattice'?{cell:+r[9]||0,diag:+r[10]||0,res:+r[11]||0}:null,target:+r[12]||10}));
+}
+function parseCfg(v){configs={};kidUrl='';cfgRow={};cfgLast=Math.max(4,v.length);v.forEach((r,i)=>{if(!r||!r[0])return;cfgRow[r[0]]=i+1;if(r[1]&&r[0]!=='odkaz_pro_deti'&&r[0]!=='klic'){try{configs[r[0]]=JSON.parse(r[1])}catch(e){}}if(r[0]==='odkaz_pro_deti')kidUrl=r[1]||''})}
+
+const sumMis=x=>({w:Math.min(10,x.w),n:x.mn,done:x.done,cell:x.w>=10,clean:x.done>0});
+function byDay(k){if(sumLoaded){const m={};sum.filter(x=>x.kid===k).forEach(x=>{m[x.date]={n:x.n,ok:x.ok,target:target(k),mis:sumMis(x)}});
+    // dnešek bereme z detailních řádků, pokud jsou čerstvější
+    const td=rows.filter(p=>p.kid===k&&p.date===today());if(td.length>((m[today()]||{}).n||0))m[today()]={n:td.length,ok:td.filter(p=>p.ok).length,target:target(k),mis:mission(td)};return m}
+  const m={};rows.filter(p=>p.kid===k).forEach(p=>{(m[p.date]=m[p.date]||{n:0,ok:0,target:p.target}).n++;if(p.ok)m[p.date].ok++;m[p.date].target=Math.max(m[p.date].target,p.target)});Object.keys(m).forEach(d=>m[d].mis=mission(rows.filter(p=>p.kid===k&&p.date===d)));return m}
+function streak(k){const m=byDay(k);const full=d=>m[d]&&m[d].mis.clean;let d=new Date(),n=0;if(!full(dstr(d)))d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);while(full(dstr(d))){n++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}return n}
+const acc=a=>a.length?Math.round(a.filter(p=>p.ok).length/a.length*100):null;
+
+const fq=p=>p.q.includes('?')?(()=>{const pc=String(p.ans).split(', ');let i=0;return p.q.replace(/\?/g,()=>'['+(pc[i++]??'')+']')})():(/=\s*$/.test(p.q)?p.q+' ':p.q+' = ')+p.ans;
+// stejná pravidla jako appka: start 3 ★, správně −½, chyba +½ (max +1 ★), 0 = mise splněná (další začíná), 5 ★ = cela, ven po 3 správných
+const missOf=p=>{if(p.ok)return 0;const g=p.given,k=Array.isArray(g)?g.length:(g?String(g).split(',').length:0);return Math.min(2,Math.max(1,k))};
+const mission=ps=>{let w=6,n=0,done=0;for(const p of ps){n++;if(w>=10){if(p.ok){w++;if(w>=13)w=6}else w=10;continue}if(p.ok)w--;else w+=missOf(p);if(w<=0){done++;w=6;n=0}else if(w>=10)w=10}return{w:Math.min(w,10),n,done,cell:w>=10,clean:done>0}};
+const STARP='M16 2.13L20.13 10.93 29.73 12.13 22.67 18.8 24.53 28.27 16 23.6 7.47 28.27 9.33 18.8 2.27 12.13 11.87 10.93Z';
+const STARSVG=f=>{const id='g'+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 32 32"><path d="${STARP}" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".35" stroke-width="1.87" stroke-linejoin="round"/>${f>0?`<defs><clipPath id="${id}"><rect width="${32*f}" height="32"/></clipPath></defs><path d="${STARP}" fill="#fff" stroke="#0E0820" stroke-width="2.13" stroke-linejoin="round" clip-path="url(#${id})"/>`:''}</svg>`};
+const starsHTML=w=>[0,1,2,3,4].map(i=>STARSVG(Math.max(0,Math.min(1,(w-i*2)/2)))).join('');
+const nums=q=>(q.match(/\d+/g)||[]).map(Number);
+function cross(p){ // přechod přes desítku
+  const n=nums(p.q);if(p.t==='add'&&n.length>=2)return n[0]%10+n[1]%10>=10;
+  if(p.t==='sub'&&n.length>=2)return n[0]%10<n[1]%10;
+  if(p.t==='missing'&&n.length>=2){const a=+p.ans,plus=p.q.includes('+');
+    if(plus){const parts=p.q.split('=')[0];const x=nums(parts)[0];return (x%10+a%10)>=10}
+    const left=p.q.split('=')[0];const k=nums(left)[0];return left.trim().startsWith('?')?a%10<k%10:k%10<a%10}
+  return null}
+function insights(all){
+  const out=[];const pc=a=>a.length?Math.round(a.filter(p=>p.ok).length/a.length*100):null;
+  for(const t of ['add','sub','missing']){const a=all.filter(p=>p.t===t);const x=a.filter(p=>cross(p)===true),y=a.filter(p=>cross(p)===false);
+    if(x.length>=3&&y.length>=3&&pc(y)-pc(x)>=15)out.push(`<b>${TL[t]} přes desítku</b> mu jde hůř: ${pc(x)} % napoprvé, bez přechodu ${pc(y)} %.`)}
+  const miss=all.filter(p=>p.t==='missing');
+  if(miss.length>=4){const f=miss.filter(p=>p.q.trim().startsWith('?')),s2=miss.filter(p=>!p.q.trim().startsWith('?'));
+    if(f.length>=2&&s2.length>=2&&Math.abs(pc(f)-pc(s2))>=20)out.push(`<b>Rovnice</b>: když chybí ${pc(f)<pc(s2)?'první':'druhé'} číslo, chybuje víc (${Math.min(pc(f),pc(s2))} % vs. ${Math.max(pc(f),pc(s2))} %).`)}
+  const fx={};all.filter(p=>(p.t==='mul'||p.t==='div')&&!p.ok).forEach(p=>{const k=p.q.replace(/\s*=\s*$/,'');fx[k]=(fx[k]||0)+1});
+  const top=Object.entries(fx).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(top.length)out.push(`<b>Násobilka – kde chybuje:</b> ${top.map(([k,n])=>esc(k)+(n>1?' ('+n+'×)':'')).join(', ')}.`);
+  const lat=all.filter(p=>p.lm);if(lat.length){const s3=lat.reduce((o,p)=>({c:o.c+p.lm.cell,d:o.d+p.lm.diag,r:o.r+p.lm.res}),{c:0,d:0,r:0});
+    const w=[['násobení v buňkách',s3.c],['sčítání pruhů',s3.d],['čtení výsledku',s3.r]].sort((a,b)=>b[1]-a[1]);
+    out.push(w[0][1]?`<b>Indické násobení</b>: nejvíc chyb dělá v kroku „${w[0][0]}“ (${w[0][1]}×), dál ${w[1][0]} ${w[1][1]}×, ${w[2][0]} ${w[2][1]}× – z ${lat.length} příkladů.`:`<b>Indické násobení</b>: ${lat.length} příkladů bez chyby v postupu.`)}
+  const slow=ORDER.map(t=>{const a=all.filter(p=>p.t===t&&p.t!=='lattice');return a.length>=5?[t,Math.round(a.reduce((x,p)=>x+p.ms,0)/a.length/1000)]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]);
+  if(slow.length>1&&slow[0][1]>=2*slow[slow.length-1][1])out.push(`<b>Nejpomaleji</b> mu jde ${TL[slow[0][0]].toLowerCase()} (Ø ${slow[0][1]} s na příklad).`);
+  return out;
+}
+function render(){
+  $('#linkbox').hidden=!/^https:\/\//.test(kidUrl);$('#kidlink').textContent=kidUrl;
+  const days=daysBack(14);
+  $('#kids').innerHTML=Object.keys(KIDS).map(k=>{
+    const c=cfg(k),all=rows.filter(p=>p.kid===k),tg=target(k),dm=byDay(k),dv=Object.values(dm),totN=dv.reduce((a,x)=>a+x.n,0),totOk=dv.reduce((a,x)=>a+x.ok,0),td=dm[today()],tn=td?td.n:0,w7=daysBack(7).reduce((x,d)=>x+((dm[dstr(d)]||{n:0}).n),0),tdm=mission(all.filter(p=>p.date===today()));
+    const d7=new Set(days.slice(7).map(dstr)),p7=new Set(days.slice(0,7).map(dstr));
+    const a1=acc(all.filter(p=>d7.has(p.date))),a0=acc(all.filter(p=>p7.has(p.date)));
+    const trend=a1!=null&&a0!=null?((a1-a0>=0?'+':'')+(a1-a0)+' b.'):'–';
+    const mx=Math.max(tg,...days.map(d=>(dm[dstr(d)]||{n:0}).n));
+    const bars=days.map(d=>{const x=dm[dstr(d)]||{n:0,ok:0};return `<div title="${dstr(d)}"><i class="g" style="height:${x.ok/mx*100}%"></i><i class="r" style="height:${(x.n-x.ok)/mx*100}%"></i><span class="goal" style="bottom:${tg/mx*100}%"></span></div>`}).join('');
+    const labs=days.map((d,i)=>`<span>${i%2?'':d.getDate()+'.'}</span>`).join('');
+    const types=ORDER.map(t=>{const a=all.filter(p=>p.t===t);if(!a.length)return '';const sec=Math.round(a.reduce((x,p)=>x+p.ms,0)/a.length/1000);return `<div class="trow"><span>${TL[t]}</span><span class="meter"><i style="width:${acc(a)}%"></i></span><span class="r">${acc(a)} %</span><span class="r mute">${sec} s</span></div>`}).join('')||'<p class="mute small">Zatím žádná data.</p>';
+    const lat=all.filter(p=>p.lm),lm=lat.reduce((o,p)=>({cell:o.cell+p.lm.cell,diag:o.diag+p.lm.diag,res:o.res+p.lm.res}),{cell:0,diag:0,res:0});
+    const latLine=lat.length?`<p class="small">Indické násobení – kde chybuje: násobení v buňkách <b>${lm.cell}×</b>, sčítání pruhů <b>${lm.diag}×</b>, čtení výsledku <b>${lm.res}×</b> (z ${lat.length} příkladů).</p>`:'';
+    const mist=all.filter(p=>!p.ok).slice(-8).reverse().map(p=>`<li><b${fq(p).length>16?' class="lq"':''}>${esc(fq(p))}</b> <span class="mute">· ${esc(TL[p.t]||p.t)} · ${esc(p.date.slice(8)+'.'+p.date.slice(5,7)+'.')}</span>${p.given&&p.t!=='lattice'?' – napsal '+esc(p.given):''}</li>`).join('')||'<li class="mute">Žádné chyby.</li>';
+    const ins=insights(all);
+    const dates=Object.keys(dm).sort().reverse().slice(0,14),misTxt=m=>m.done?'✓ '+m.done+'×':m.cell?'v cele':'běží ('+(m.w/2+'').replace('.',',')+' ★)';
+    const dayTbl=dates.length?`<table class="tbl"><thead><tr><th>Den</th><th class="n">Příkladů</th><th class="n">Napoprvé</th><th class="n">Ø čas</th><th>Mise</th><th>Nejvíc chyb</th></tr></thead><tbody>${dates.map(d=>{const a=all.filter(p=>p.date===d),wr={};a.filter(p=>!p.ok).forEach(p=>wr[p.t]=(wr[p.t]||0)+1);const w=Object.entries(wr).sort((x,y)=>y[1]-x[1])[0];const dd=new Date(d+'T12:00');return `<tr><td>${['Ne','Po','Út','St','Čt','Pá','So'][dd.getDay()]} ${+d.slice(8)}. ${+d.slice(5,7)}.</td><td class="n">${dm[d].n}${dm[d].n>=dm[d].target?' ✓':''}</td><td class="n">${dm[d].n?Math.round(dm[d].ok/dm[d].n*100):'–'} %</td><td class="n">${a.length?Math.round(a.reduce((x,p)=>x+p.ms,0)/a.length/1000)+' s':'–'}</td><td>${misTxt(dm[d].mis)}</td><td>${w?esc(TL[w[0]]||w[0])+' ('+w[1]+')':'–'}</td></tr>`}).join('')}</tbody></table>`:'<p class="small mute">Zatím nic.</p>';
+    const tdy=all.filter(p=>p.date===today());
+    const todayList=tdy.length?`<div class="today"><table class="tbl"><tbody>${tdy.slice().reverse().map(p=>`<tr><td class="mute">${esc(p.time)}</td><td>${esc(fq(p))}</td><td class="n ${p.ok?'ok':'bad'}">${p.ok?'✓':'✗'+(p.given&&p.t!=='lattice'?' napsal '+esc(p.given):'')}</td><td class="n mute">${Math.round(p.ms/1000)} s</td></tr>`).join('')}</tbody></table></div>`:'<p class="small mute">Dnes ještě nepočítal.</p>';
+    const m=c.mix,fld=(lab,name,val,min,max)=>`<label for="${k}-${name}">${lab}</label><input id="${k}-${name}" data-f="${name}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(val)}">`;
+    return `<article class="card kcard" style="--k:${c.color}">
+      <div class="khead"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><div><span class="gl">${esc((c.grade||KIDS[k].grade||2)+'. třída')}</span><h2>${esc(c.name)}</h2></div></div><div class="wl"><div class="st">${starsHTML(tdm.w)}</div><span>${tn===0?'Dnes ještě nepočítal.':'Dnes '+tn+' '+(tn===1?'příklad':tn<5?'příklady':'příkladů')+' · '+(tdm.done?'splněné mise: '+tdm.done+(tdm.cell?' · teď v cele':''):tdm.cell?'zatčen, utíká z cely':'mise běží')}</span></div>
+      <div class="kpis"><div class="hi"><b>${tn}</b><span>příkladů dnes</span></div><div><b>${w7}</b><span>za posledních 7 dní</span></div><div><b>${totN}</b><span>příkladů celkem</span></div><div><b>${totN?Math.round(totOk/totN*100)+' %':'–'}</b><span>napoprvé správně</span></div></div>
+      <h3>Posledních 14 dní</h3><div class="bars">${bars}</div><div class="blab">${labs}</div>
+      <p class="small mute">Zelená = napoprvé správně, červená = s chybou, čárkovaně = denní cíl.</p>
+      <h3>Podle typu příkladu</h3><p class="small mute" style="margin:0">posledních 14 dní · úspěšnost napoprvé · průměrný čas</p>${types}
+      <h3>Co mu nejde <span class="small mute">(14 dní)</span></h3>${ins.length?'<ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="small mute">Zatím nic výrazného – potřebuju víc spočítaných příkladů.</p>'}
+      <h3>Po dnech</h3>${dayTbl}
+      <h3>Dnes spočítal</h3>${todayList}
+      <h3>Poslední chyby</h3><ul class="mist">${mist}</ul>
+      </article>`}).join('');
+  renderCat();
+}
+const ERR={needs_reauth:'Připojení Google Sheets vypršelo – obnovte ho v claude.ai v Nastavení → Konektory.',server_not_connected:'Chybí konektor Google Sheets – přidejte ho v claude.ai v Nastavení → Konektory.',not_in_manifest:'Přehled nemá povolený přístup ke Google Sheets. Otevřete ho znovu a přístup povolte.',approval_required:'Přehled potřebuje vaše povolení ke čtení Google Sheetu.',blocked_by_policy:'Konektor Google Sheets tady teď není k dispozici.'};
+function showErr(e,where){const msg=ERR[e&&e.code]||('Nepodařilo se načíst data ('+(e&&e.code||'chyba')+'). Zkuste stránku obnovit.');$('#alert').hidden=false;$('#alert').textContent=msg;if(where==='rows'&&!loaded)$('#status').textContent='Výsledky se nenačetly.'}
+let catDirty=false;
+function renderCat(){
+  if(catDirty)return;const ks=Object.keys(KIDS);
+  const head=`<tr><th>Úloha</th>${ks.map(k=>`<th class="kc" style="color:${KIDS[k].color}">${esc(KIDS[k].name)}</th>`).join('')}</tr>`;
+  let body='';
+  for(let g=1;g<=5;g++){body+=`<tr class="gr"><td colspan="${ks.length+1}">${g}. třída</td></tr>`;
+    SKILLS.filter(x=>x[1]===g).forEach(([id,,lab,ex])=>{body+=`<tr><td><b>${esc(lab)}</b><span class="ex">${esc(ex)}</span></td>${ks.map(k=>{const n=+cfg(k).mix[id]||0;return `<td class="kc"><label class="tog" style="--k:${KIDS[k].color}"><input type="checkbox" data-k="${k}" data-id="${id}" ${n>0?'checked':''} aria-label="${esc(lab)} – ${esc(KIDS[k].name)}"><span></span></label><input class="cnt" type="number" inputmode="numeric" min="1" max="20" value="${n>0?n:2}" data-k="${k}" data-id="${id}" ${n>0?'':'disabled'} aria-label="Počet za den"></td>`}).join('')}</tr>`})}
+  const opts=`<tr class="gr"><td colspan="${ks.length+1}">Rozsahy</td></tr>`+[['max','Počítá do',10,10000],['latA','Indické: první činitel max',12,999],['latB','Indické: druhý činitel max',2,10]].map(([f,l,mi,ma])=>`<tr><td><b>${l}</b></td>${ks.map(k=>`<td class="kc"><input class="cnt wide" type="number" inputmode="numeric" min="${mi}" max="${ma}" value="${esc(cfg(k)[f])}" data-k="${k}" data-f="${f}"></td>`).join('')}</tr>`).join('');
+  const tot=`<tr class="tot"><td>Příkladů za den</td>${ks.map(k=>`<td class="kc" id="tot-${k}">${target(k)}</td>`).join('')}</tr>`;
+  $('#cat-body').innerHTML=`<table class="cat"><thead>${head}</thead><tbody>${body}${opts}${tot}</tbody></table>`;
+}
+function catTotals(){Object.keys(KIDS).forEach(k=>{let n=0;document.querySelectorAll(`#cat-body input[type=checkbox][data-k="${k}"]`).forEach(c=>{if(c.checked){const i=document.querySelector(`#cat-body .cnt[data-k="${k}"][data-id="${c.dataset.id}"]`);n+=Math.max(1,Math.min(20,+i.value||1))}});const el=$('#tot-'+k);if(el)el.textContent=n})}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cat-body'))return;catDirty=true;$('#cat-msg').textContent='Neuložené změny';
+  if(t.type==='checkbox'){const i=document.querySelector(`#cat-body .cnt[data-k="${t.dataset.k}"][data-id="${t.dataset.id}"]`);i.disabled=!t.checked}catTotals()});
+async function saveCat(){
+  const msg=$('#cat-msg');
+  const outs={};
+  for(const k of Object.keys(KIDS)){const mix={};ORDER.forEach(id=>mix[id]=0);
+    document.querySelectorAll(`#cat-body input[type=checkbox][data-k="${k}"]`).forEach(c=>{if(c.checked){const i=document.querySelector(`#cat-body .cnt[data-k="${k}"][data-id="${c.dataset.id}"]`);mix[c.dataset.id]=Math.max(1,Math.min(20,Math.round(+i.value||1)))}});
+    if(!ORDER.some(id=>mix[id]>0)){msg.textContent=KIDS[k].name+' musí mít zapnutou aspoň jednu úlohu.';return}
+    const o={mix};document.querySelectorAll(`#cat-body .cnt[data-f][data-k="${k}"]`).forEach(i=>o[i.dataset.f]=Math.max(+i.min,Math.min(+i.max,Math.round(+i.value||+i.min))));outs[k]=o}
+  msg.textContent='Ukládám…';
+  try{for(const k of Object.keys(outs)){await run('saveConfig',T,k,JSON.stringify(outs[k]));configs[k]=outs[k]}
+    catDirty=false;msg.textContent='Uloženo – dětem se to projeví při příštím otevření appky.';render()}
+  catch(e){msg.textContent=ERR[e&&e.code]||'Uložení se nepodařilo, zkuste to znovu.'}
+}
+$('#cat-save').onclick=saveCat;
+$('#cat-reset').onclick=()=>{catDirty=false;$('#cat-msg').textContent='';renderCat()};
+let sample=null,aiBusy=false;
+function aiData(){
+  const days=daysBack(14).map(dstr);
+  return Object.keys(KIDS).filter(k=>rows.some(p=>p.kid===k)||sum.some(x=>x.kid===k)).map(k=>{const all=rows.filter(p=>p.kid===k),dm=byDay(k);
+    const byType={};ORDER.forEach(t=>{const a=all.filter(p=>p.t===t);if(a.length)byType[TL[t]]={pocet:a.length,napoprve_pct:acc(a),prumer_s:Math.round(a.reduce((x,p)=>x+p.ms,0)/a.length/1000)}});
+    const dvv=Object.values(dm);return {jmeno:KIDS[k].name,prikladu_celkem:dvv.reduce((a,x)=>a+x.n,0),dni_s_pocitanim:dvv.length,trida:(KIDS[k].grade||2)+'. třída',denni_cil:target(k),serie_dni:streak(k),
+      dny:days.filter(d=>dm[d]).map(d=>{const m=dm[d].mis;return{den:d,pocet:dm[d].n,napoprve:dm[d].ok,mise:m.done?'splněno misí: '+m.done+' (mise bez chyby = 6 příkladů)':m.cell?'zatčen – v cele':'rozpracovaná'}}),
+      podle_typu:byType,zjisteni:insights(all).map(x=>x.replace(/<[^>]+>/g,'')),
+      posledni_chyby:all.filter(p=>!p.ok).slice(-12).map(p=>p.q+' správně '+p.ans+(p.given?' (napsal '+p.given+')':''))}});
+}
+const AIK='pc_ai_last';
+async function runAI(force){
+  if(aiBusy||!loaded)return;
+  if(!rows.length){$('#ai-text').textContent='Zatím tu nejsou žádné výsledky. Shrnutí napíšu, jakmile kluci něco spočítají.';return}
+  if(!force){let o=null;try{o=JSON.parse(localStorage.getItem(AIK)||'null')}catch(e){}
+    if(o&&o.t){$('#ai-text').textContent=o.t;$('#ai-when').textContent='· '+o.w;$('#ai-go').hidden=false;
+      if(o.n===rows.length||Date.now()-o.at<20*60000)return}}
+  aiBusy=true;$('#ai-go').hidden=true;$('#ai-note').textContent='';$('#ai-text').textContent='Píšu shrnutí…';
+  try{const r=await run('aiSummary',T,JSON.stringify(aiData()),!!force);
+    if(r&&!r.t&&/není zapnuté/.test(r.msg||'')){$('#ai').hidden=true}
+    else if(!r||!r.t){$('#ai').hidden=false;$('#ai-text').textContent=r&&r.msg||'Shrnutí se nepodařilo vytvořit.'}
+    else{$('#ai').hidden=false;const t=r.t;$('#ai-text').textContent=t;const d=new Date(r.at||Date.now()),w=d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});$('#ai-when').textContent='· '+w;
+      if(r.msg)$('#ai-note').textContent=r.msg;else if(r.left!=null)$('#ai-note').textContent='Dnes ještě '+r.left+'× nové shrnutí.';
+      try{localStorage.setItem(AIK,JSON.stringify({t,w,n:rows.length,at:Date.now()}))}catch(e){}}}
+  catch(e){if(/aiSummary|not a function|nenalezen|not found/i.test(String(e&&e.message||e)))$('#ai').hidden=true;else $('#ai-text').textContent='Shrnutí se nepodařilo vytvořit.'}
+  aiBusy=false;$('#ai-go').hidden=false;
+}
+$('#ai-go').onclick=()=>runAI(true);
+$('#copy').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Grand Math Auto',text:'Odkaz na počítání',url:kidUrl});return}}catch(e){}try{await navigator.clipboard.writeText(kidUrl);$('#copy').textContent='Zkopírováno'}catch(e){$('#copy').textContent='Označte a zkopírujte ručně'}};
+render();
+const BOOT=window.BOOT||{},T=BOOT.token;
+const run=(fn,...a)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
+let parentUrl='';
+async function loadFam(){
+  try{const d=await run('getFamilyData',T);
+    $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
+    setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);
+    $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
+    if(!catDirty)render();else{renderKidsOnly()}renderFam()}
+  catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
+function renderKidsOnly(){const c=catDirty;catDirty=true;render();catDirty=c}
+function renderFam(){const ks=Object.keys(KIDS);
+  $('#fam-list').innerHTML=ks.length?ks.map(k=>{const c=KIDS[k];return `<div class="famrow" data-k="${esc(k)}"><span class="av" style="--k:${esc(c.color)}">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><input class="fr-name" maxlength="30" value="${esc(c.name)}" aria-label="Jméno"><select class="fr-grade" aria-label="Třída">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===(+c.grade||2)?'selected':''}>${g}. třída</option>`).join('')}</select><button class="ghost fr-save" type="button">Uložit</button><button class="ghost fr-del" type="button" aria-label="Smazat ${esc(c.name)}">Smazat</button></div>`}).join(''):'<p class="small mute">Zatím žádné dítě.</p>'}
+document.addEventListener('click',async e=>{const row=e.target.closest('.famrow');if(!row)return;const k=row.dataset.k,msg=$('#fam-msg');
+  if(e.target.closest('.fr-save')){const name=row.querySelector('.fr-name').value.trim(),g=+row.querySelector('.fr-grade').value;if(!name){msg.textContent='Napište jméno.';return}
+    const gd=GRADE_DEF[g]||GRADE_DEF[2],cj=g!==(+KIDS[k].grade||2)?JSON.stringify({mix:Object.assign({},gd.mix),max:gd.max,latA:99,latB:9}):'';
+    msg.textContent='Ukládám…';try{await run('updatePlayer',k,name,g,cj,'',null,T);msg.textContent='Uloženo ✓';loadFam()}catch(x){msg.textContent='Uložení se nepovedlo.'}}
+  if(e.target.closest('.fr-del')){const b=e.target.closest('.fr-del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Opravdu smazat?';return}
+    msg.textContent='Mažu…';try{await run('deletePlayer',k,T);msg.textContent='Smazáno. Výsledky zůstávají v datech, jen se dítě skryje.';loadFam()}catch(x){msg.textContent='Smazání se nepovedlo.'}}});
+$('#famadd').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#fam-msg'),n=$('#fa-name').value.trim();if(!n){msg.textContent='Napište jméno.';return}
+  msg.textContent='Přidávám…';try{await run('addPlayer',n,+$('#fa-grade').value,T);$('#fa-name').value='';msg.textContent='Přidáno ✓ – dítě ho uvidí v dětském odkazu.';loadFam()}catch(x){msg.textContent='Přidání se nepovedlo.'}});
+loadFam();setInterval(()=>{if(!document.hidden)loadFam()},60000);
+}
+</script>
+<style id="v3">
+/* ===== Grand Math Auto – centrála v3 (stejný styl jako appka) ===== */
+:root{--mute:#ffffffb8;--card:#ffffff12;--edge:#ffffff29;--ok:#2be38a;--bad:#ff3b5c;--pink:#ff2e88;--sun:#ffd44a;--cyan:#22e1d6;--edge0:#0f0820;--grad:linear-gradient(90deg,#ff2e88 0%,#ff6a3d 55%,#ffc94a 100%)}
+html{background:#2a1840}
+body{font:600 16px/1.5 Barlow,system-ui,sans-serif;background:#2a1840}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 30% at 50% 100%,#ffb04a33,transparent 70%),linear-gradient(180deg,#2a1840 0%,#5b2e7a 55%,#a8457a 100%)}
+.app{max-width:780px;padding:0 24px 48px}
+h1,h2,h3{letter-spacing:.01em}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;box-shadow:none;padding:20px}
+/* hlavička s ilustrací */
+.head{position:relative;margin:0 -24px;padding:28px 24px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(180deg,#120a2299 0,#120a2200 140px),linear-gradient(180deg,#2a184000 40%,#3b2054d9 78%,#3d2157 100%),var(--img-hero1,linear-gradient(180deg,#3a2258,#5e2f7a)) center 30%/cover}
+.head .glogo{position:absolute;left:24px;top:24px}.head .glogo svg{display:block;width:140px;height:auto}
+.head h1{margin:0;font:400 clamp(34px,7vw,46px)/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 2px 12px #0d051a99}
+.head #status{margin:6px 0 0;font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffffffb3}
+.linkbox code{background:#120a2299;border:1px solid var(--edge);border-radius:10px;font:500 13px/1.4 ui-monospace,monospace}
+.sbtn{min-height:48px;border-radius:8px;background:var(--grad);border:2px solid var(--edge0);box-shadow:0 4px 0 var(--edge0);color:#1a0b2e;font:400 18px Anton,Impact,sans-serif;letter-spacing:.02em}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge0)}
+.ghost{border-radius:22px;border:1.5px solid #ffffff73;background:none;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffffffe6;padding:0 16px;min-height:40px}
+/* sekce */
+.ai,.catc,.kcard{border-top:1px solid var(--edge);margin-top:20px}
+.ai{background:#211538f2}
+.ai h2,.catc h2{font:400 30px/1.1 Anton,Impact,sans-serif}
+.ai h2 i{font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#ffffffb3}
+.aitext{font:500 16px/1.6 Barlow,sans-serif;color:#ffffffe6}
+h3{font:italic 800 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb3;margin:22px 0 6px}
+/* karta hráče */
+.kcard{box-shadow:none}
+.khead{display:flex;align-items:center;gap:16px}
+.khead .av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(90deg,var(--k,#ff2e87),#ff9e45);color:#120a22;font:400 30px Anton,Impact,sans-serif}
+.khead .gl{display:block;font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:var(--sun);text-transform:uppercase}
+.kcard h2{font:400 34px/1.05 Anton,Impact,sans-serif;color:#fff}
+.wl{margin:14px 0 0;gap:12px}.wl .st{gap:6px}.wl svg{width:30px;height:30px}.wl span{font:600 15px Barlow,sans-serif;color:#ffffffcc}
+.kpis{gap:0;margin:18px 0 4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis div{background:none;border-radius:0;padding:0 8px 0 0;text-align:left}
+.kpis b{font:900 38px/1.1 'Barlow Condensed',sans-serif}
+.kpis span{display:block;font:700 13px/1.25 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ffffffb3}
+.bars .g{background:var(--ok)}.bars .r{background:var(--bad)}.bars .goal{border-top-color:#ffffff73}
+.blab{font:700 12px 'Barlow Condensed',sans-serif;color:#ffffffb3}
+.trow{font:600 15px Barlow,sans-serif}.meter{background:#ffffff1a}.meter i{background:linear-gradient(90deg,var(--k),#ff9e45)}
+.tbl{font:500 14px Barlow,sans-serif}.tbl th{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffffffb3}
+.tbl td{border-bottom:1px solid #ffffff1a}.tbl .n{font:800 16px 'Barlow Condensed',sans-serif}
+.mist{font:500 14px Barlow,sans-serif}.mist li{border-bottom:1px solid #ffffff1a}.mist b{font:900 18px 'Barlow Condensed',sans-serif}
+.ins li{background:#ffffff0d;border-left:3px solid var(--sun);font:500 15px/1.45 Barlow,sans-serif;border-radius:10px}.ins li b{font-family:Barlow;font-weight:700}
+/* katalog úloh */
+.cat{font:500 14px Barlow,sans-serif}
+.cat th{font:400 18px Anton,Impact,sans-serif}
+.cat .gr td{font:italic 800 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--sun);text-transform:uppercase}
+.cat td b{font-weight:700}
+.cat .ex{font:500 12px Barlow,sans-serif;color:#ffffff99}
+.cat .tot td{font:900 22px 'Barlow Condensed',sans-serif}
+.cnt{font:800 16px 'Barlow Condensed',sans-serif;border-radius:8px;background:#120a2299}
+.tog input:checked+span{background:var(--k)}
+.alert{border-radius:10px;background:#ff3b5c1f;border:1.5px solid #ff3b5c88}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.head{min-height:260px}.head .glogo svg{width:110px}}
+
+.kpis .hi b{color:var(--sun)}
+.fam{margin-top:20px;border-top:1px solid var(--edge)}.fam h2{font:400 30px/1.1 Anton,Impact,sans-serif}
+.famrow{display:grid;grid-template-columns:44px 1fr 110px auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff1a}
+.famrow .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(90deg,var(--k,#ff2e87),#ff9e45);color:#120a22;font:400 22px Anton,Impact,sans-serif}
+.famrow input,.famrow select,.famadd input,.famadd select{min-height:44px;border-radius:8px;border:1.5px solid #ffffff40;background:#120a2299;color:#fff;font:600 16px Barlow,sans-serif;padding:0 10px}
+.famadd{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:12px}
+@media(max-width:560px){.famrow{grid-template-columns:44px 1fr 96px}.famrow .fr-save{grid-column:2}.famrow .fr-del{grid-column:3}.famadd{grid-template-columns:1fr 96px}.famadd .sbtn{grid-column:1/-1}}
+.head{padding-top:130px!important}
+
+/* ===== mobil: nic nesmí přetékat ===== */
+html,body{overflow-x:hidden}
+.ai h2{flex-wrap:wrap;row-gap:2px}.ai h2 i{flex-basis:100%}
+.tbl td:first-child{white-space:nowrap}
+@media(max-width:520px){
+  .app{padding:0 14px 40px}.head{margin:0 -14px;padding-left:14px;padding-right:14px}
+  .card{padding:18px 16px}
+  .tbl{font-size:13px}.tbl th,.tbl td{padding:6px 4px}
+  .tbl th:nth-child(6),.tbl td:nth-child(6){display:none}
+  .cat td{padding:7px 3px}.cat th{padding:6px 3px}
+  .cat td b{font-size:13px;line-height:1.2;display:block}
+  .tog{width:36px;height:22px}.tog span::after{width:16px;height:16px}.tog input:checked+span::after{transform:translateX(14px)}
+  .cnt{width:2.3em;min-height:32px;margin-left:4px;font-size:15px;padding:0;text-align:center}.cnt.wide{width:3.6em}
+  .cat .tot td{font-size:18px}
+}
+.linkbox[hidden]{display:none!important}
+.mist b.lq{font-size:15px;display:block}
+</style>
+</body>
+</html>
