@@ -239,6 +239,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <p class="wmsg" id="wmsg"></p>
   <button class="btn" id="go">Začít misi</button>
   <div class="hbtns"><button class="rulesbtn" id="rules-open" type="button">? Jak se hraje</button><button class="rulesbtn" id="rec-open" type="button">🏆 Rekordy</button><button class="rulesbtn" id="prof-open" type="button">⚙ Profil</button></div>
+  <a class="movebox" id="movebox2" hidden target="_top"><b>Nová verze bez lišty Googlu</b><span>Otevři ji a přidej si ji na plochu telefonu (Sdílet → Přidat na plochu).</span></a>
   <p class="store small mute" id="store">Připojuji…</p>
 </section>
 
@@ -954,7 +955,7 @@ function renderHome(){
   $('#wtitle').innerHTML=m.cell?'JSI V CELE!':'MATEMATICKÁ POLICIE<br>TĚ HLEDÁ!';
   const mz=d=>d===1?'misi':d<5?'mise':'misí';
   $('#wmsg').textContent=m.cell?'Uteč z cely: ještě '+(JAIL-m.st)+' správně za sebou.':m.n===0?(m.done?'Dnes máš '+m.done+' '+mz(m.done)+'. Dáš další?':'Vyřeš příklady a setřes ji.'):'Ještě '+hv(m.w)+' – dotáhni to!';
-  const r=records(kid);$('#rank').innerHTML=rankHTML(r.mis);$('#st-streak').textContent=streak(kid);$('#st-mis').textContent=r.mis;$('#st-rec').textContent=kd.reduce((x,d)=>x+(d.n||0),0);
+  moveHint();const r=records(kid);$('#rank').innerHTML=rankHTML(r.mis);$('#st-streak').textContent=streak(kid);$('#st-mis').textContent=r.mis;$('#st-rec').textContent=kd.reduce((x,d)=>x+(d.n||0),0);
   const td=today();
   $('#week').innerHTML=daysBack(7).map(d=>{const k=dstr(d),mm=dm[k],cls=mm&&mm.clean?'full':mm&&mm.n?'part':k===td?'today':'';
     return `<div class="${cls}${k===td?' td':''}"><span>${mm&&mm.clean?'<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0f0820" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':mm&&mm.n?mm.n:''}</span>${DN[d.getDay()]}</div>`}).join('');
@@ -1040,7 +1041,7 @@ function snd(kind){if(!soundOn())return;const ac=au();if(!ac)return;const t=ac.c
 function kidDetail(id){const c=Object.assign({},base(id)||{},configs[id]||{}),m=Object.assign({},(base(id)||{}).mix,(configs[id]||{}).mix||{}),on=k=>(+m[k]||0)>0;
   const extra=on('lattice')?'Indické násobení':on('div')||on('div1d')?'Násobení a dělení':on('mul')||on('mul25')||on('mulseq')?'Násobilka':on('frac')||on('fracadd')||on('fracof')?'Zlomky':'Sčítání a odčítání';
   return 'Do '+(c.max||100)+' · '+extra}
-function moveHint(){const mb=$('#movebox');if(!mb)return;const t=LS.get('pc_fam',null);const on=!(window.BOOT&&BOOT.pages)&&!!t;mb.hidden=!on;if(on)mb.href='https://negramod.github.io/grand-math-auto/?d='+encodeURIComponent(t)}
+function moveHint(){const t=LS.get('pc_fam',null);const on=!(window.BOOT&&BOOT.pages)&&!!t;['#movebox','#movebox2'].forEach(id=>{const mb=$(id);if(!mb)return;mb.hidden=!on;if(on)mb.href='https://negramod.github.io/grand-math-auto/?d='+encodeURIComponent(t)})}
 function renderKids(){moveHint();
   const list=players.filter(p=>!p.deleted).map(p=>p.id).filter(known).map(id=>{const b=base(id);return{id,name:b.name,color:b.color,av:b.avatar||'',g:(b.grade||2)+'. třída',d:kidDetail(id)}});
   $('#kids').innerHTML=list.map(p=>`<button class="kid" data-kid="${esc(p.id)}" style="--k:${/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#ff2e88'}"><span class="av${p.av?' emo':''}">${esc(p.av||(p.name||'?').charAt(0).toUpperCase())}</span><span class="kt"><i>${esc(p.g)}</i><b>${esc(p.name)}</b><small>${esc(p.d)}</small></span><svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#ffffffb3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
