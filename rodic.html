@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 </div>
   <h1 id="ptitle">Přehled rodiny</h1>
   <p class="mute small" id="status">Načítám výsledky z Google Sheetu…</p>
-  <div class="linkbox" id="linkbox" hidden><code id="kidlink"></code><button class="sbtn" id="copy">Poslat odkaz dětem</button></div>
+  <div class="linkbox" id="linkbox" hidden><code id="kidlink"></code><button class="sbtn" id="copy">Poslat odkaz dětem</button><button class="gear" id="gear" type="button" aria-expanded="false"><span aria-hidden="true">⚙</span> Rodina</button></div>
   <div class="alert" id="alert" hidden></div>
 </header>
 
@@ -117,18 +117,21 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
   <div class="aibar"><button class="ghost" id="ai-go" hidden>Vytvořit nové shrnutí</button><span class="small mute" id="ai-note"></span></div>
 </section>
 <main id="kids"></main>
-<section class="card fam" id="fam">
-  <h2>Děti v rodině</h2>
-  <p class="small mute">Jméno a třída. Při změně třídy se dítěti nastaví výchozí úlohy pro tu třídu (pak je můžete upravit níž).</p>
-  <div id="fam-list"></div>
-  <form class="famadd" id="famadd"><input id="fa-name" maxlength="30" placeholder="Jméno dalšího dítěte" aria-label="Jméno dalšího dítěte"><select id="fa-grade" aria-label="Třída"><option value="1">1. třída</option><option value="2" selected>2. třída</option><option value="3">3. třída</option><option value="4">4. třída</option><option value="5">5. třída</option></select><button class="sbtn" type="submit">Přidat</button></form>
-  <p class="small" id="fam-msg"></p>
-</section>
+
 <section class="card catc" id="cat">
   <h2>Úlohy podle ročníků</h2>
   <p class="small mute">Zaškrtněte, co má které dítě dostávat, a kolik takových příkladů denně. Uloží se a appka si to u dítěte načte při dalším otevření.</p>
   <div class="catwrap" id="cat-body"></div>
   <div class="aibar"><button class="sbtn" id="cat-save">Uložit</button><button class="ghost" id="cat-reset">Zahodit změny</button><span class="small mute" id="cat-msg"></span></div>
+</section>
+<section class="card fam" id="fam" hidden>
+  <h2>Nastavení rodiny</h2>
+  <div class="mylink"><b>Váš odkaz rodiče</b><span>Je to jediný klíč k tomuto přehledu – nikam se nepřihlašujete. Uložte si ho (záložka v prohlížeči, poslat si e-mailem, nebo přidat na plochu).</span><div class="mlb"><button class="ghost" id="ml-copy" type="button">Zkopírovat</button><a class="ghost" id="ml-mail">Poslat si e-mailem</a></div></div>
+  <h3>Děti v rodině</h3>
+  <p class="small mute">Jméno a třída. Při změně třídy se dítěti nastaví výchozí úlohy pro tu třídu (pak je můžete upravit níž).</p>
+  <div id="fam-list"></div>
+  <form class="famadd" id="famadd"><input id="fa-name" maxlength="30" placeholder="Jméno dalšího dítěte" aria-label="Jméno dalšího dítěte"><select id="fa-grade" aria-label="Třída"><option value="1">1. třída</option><option value="2" selected>2. třída</option><option value="3">3. třída</option><option value="4">4. třída</option><option value="5">5. třída</option></select><button class="sbtn" type="submit">Přidat</button></form>
+  <p class="small" id="fam-msg"></p>
 </section>
 
 
@@ -228,10 +231,12 @@ function insights(all){
   if(slow.length>1&&slow[0][1]>=2*slow[slow.length-1][1])out.push(`<b>Nejpomaleji</b> mu jde ${TL[slow[0][0]].toLowerCase()} (Ø ${slow[0][1]} s na příklad).`);
   return out;
 }
+let selKid=(()=>{try{return localStorage.getItem('pr_tab')||''}catch(e){return ''}})();
 function render(){
   $('#linkbox').hidden=!/^https:\/\//.test(kidUrl);$('#kidlink').textContent=kidUrl;
   const days=daysBack(14);
-  $('#kids').innerHTML=Object.keys(KIDS).map(k=>{
+  const KS=Object.keys(KIDS);if(!KIDS[selKid])selKid=KS[0]||'';
+  $('#kids').innerHTML=(KS.length>1?`<nav class="ktabs" role="tablist">${KS.map(k=>{const c=cfg(k),dmk=byDay(k),tnk=(dmk[today()]||{n:0}).n;return `<button type="button" role="tab" class="ktab${k===selKid?' on':''}" data-tab="${esc(k)}" aria-selected="${k===selKid}" style="--k:${c.color}"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><b>${esc(c.name)}</b><i class="${tnk?'':'z'}" title="dnes ${tnk} příkladů">${tnk}</i></button>`}).join('')}</nav>`:'')+KS.map(k=>{
     const c=cfg(k),all=rows.filter(p=>p.kid===k),tg=target(k),dm=byDay(k),dv=Object.values(dm),totN=dv.reduce((a,x)=>a+x.n,0),totOk=dv.reduce((a,x)=>a+x.ok,0),td=dm[today()],tn=td?td.n:0,w7=daysBack(7).reduce((x,d)=>x+((dm[dstr(d)]||{n:0}).n),0),tdm=mission(all.filter(p=>p.date===today()));
     const d7=new Set(days.slice(7).map(dstr)),p7=new Set(days.slice(0,7).map(dstr));
     const a1=acc(all.filter(p=>d7.has(p.date))),a0=acc(all.filter(p=>p7.has(p.date)));
@@ -249,31 +254,33 @@ function render(){
     const tdy=all.filter(p=>p.date===today());
     const todayList=tdy.length?`<div class="today"><table class="tbl"><tbody>${tdy.slice().reverse().map(p=>`<tr><td class="mute">${esc(p.time)}</td><td>${esc(fq(p))}</td><td class="n ${p.ok?'ok':'bad'}">${p.ok?'✓':'✗'+(p.given&&p.t!=='lattice'?' napsal '+esc(p.given):'')}</td><td class="n mute">${Math.round(p.ms/1000)} s</td></tr>`).join('')}</tbody></table></div>`:'<p class="small mute">Dnes ještě nepočítal.</p>';
     const m=c.mix,fld=(lab,name,val,min,max)=>`<label for="${k}-${name}">${lab}</label><input id="${k}-${name}" data-f="${name}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(val)}">`;
-    return `<article class="card kcard" style="--k:${c.color}">
+    return `<article class="card kcard" style="--k:${c.color}" ${k!==selKid?'hidden':''}>
       <div class="khead"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><div><span class="gl">${esc((c.grade||KIDS[k].grade||2)+'. třída')}</span><h2>${esc(c.name)}</h2></div></div><div class="wl"><div class="st">${starsHTML(tdm.w)}</div><span>${tn===0?'Dnes ještě nepočítal.':'Dnes '+tn+' '+(tn===1?'příklad':tn<5?'příklady':'příkladů')+' · '+(tdm.done?'splněné mise: '+tdm.done+(tdm.cell?' · teď v cele':''):tdm.cell?'zatčen, utíká z cely':'mise běží')}</span></div>
       <div class="kpis"><div class="hi"><b>${tn}</b><span>příkladů dnes</span></div><div><b>${w7}</b><span>za posledních 7 dní</span></div><div><b>${totN}</b><span>příkladů celkem</span></div><div><b>${totN?Math.round(totOk/totN*100)+' %':'–'}</b><span>napoprvé správně</span></div></div>
       <h3>Posledních 14 dní</h3><div class="bars">${bars}</div><div class="blab">${labs}</div>
       <p class="small mute">Zelená = napoprvé správně, červená = s chybou, čárkovaně = denní cíl.</p>
-      <h3>Podle typu příkladu</h3><p class="small mute" style="margin:0">posledních 14 dní · úspěšnost napoprvé · průměrný čas</p>${types}
       <h3>Co mu nejde <span class="small mute">(14 dní)</span></h3>${ins.length?'<ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="small mute">Zatím nic výrazného – potřebuju víc spočítaných příkladů.</p>'}
-      <h3>Po dnech</h3>${dayTbl}
-      <h3>Dnes spočítal</h3>${todayList}
       <h3>Poslední chyby</h3><ul class="mist">${mist}</ul>
+      <details class="more"${tdy.length?' open':''}><summary>Dnes spočítal <span class="mute">(${tdy.length})</span></summary>${todayList}</details>
+      <details class="more"><summary>Podle typu příkladu</summary><p class="small mute" style="margin:0">posledních 14 dní · úspěšnost napoprvé · průměrný čas</p>${types}</details>
+      <details class="more"><summary>Po dnech</summary>${dayTbl}</details>
       </article>`}).join('');
   renderCat();
 }
 const ERR={needs_reauth:'Připojení Google Sheets vypršelo – obnovte ho v claude.ai v Nastavení → Konektory.',server_not_connected:'Chybí konektor Google Sheets – přidejte ho v claude.ai v Nastavení → Konektory.',not_in_manifest:'Přehled nemá povolený přístup ke Google Sheets. Otevřete ho znovu a přístup povolte.',approval_required:'Přehled potřebuje vaše povolení ke čtení Google Sheetu.',blocked_by_policy:'Konektor Google Sheets tady teď není k dispozici.'};
 function showErr(e,where){const msg=ERR[e&&e.code]||('Nepodařilo se načíst data ('+(e&&e.code||'chyba')+'). Zkuste stránku obnovit.');$('#alert').hidden=false;$('#alert').textContent=msg;if(where==='rows'&&!loaded)$('#status').textContent='Výsledky se nenačetly.'}
-let catDirty=false;
+let catDirty=false,catAll=false;
+document.addEventListener('click',e=>{if(e.target.id!=='cat-all')return;catAll=!catAll;const t=document.querySelector('#cat-body table.cat');if(t)t.classList.toggle('all',catAll);e.target.textContent=catAll?'Skrýt úlohy z jiných ročníků':'Ukázat úlohy i z dalších ročníků'});
 function renderCat(){
   if(catDirty)return;const ks=Object.keys(KIDS);
   const head=`<tr><th>Úloha</th>${ks.map(k=>`<th class="kc" style="color:${KIDS[k].color}">${esc(KIDS[k].name)}</th>`).join('')}</tr>`;
   let body='';
-  for(let g=1;g<=5;g++){body+=`<tr class="gr"><td colspan="${ks.length+1}">${g}. třída</td></tr>`;
-    SKILLS.filter(x=>x[1]===g).forEach(([id,,lab,ex])=>{body+=`<tr><td><b>${esc(lab)}</b><span class="ex">${esc(ex)}</span></td>${ks.map(k=>{const n=+cfg(k).mix[id]||0;return `<td class="kc"><label class="tog" style="--k:${KIDS[k].color}"><input type="checkbox" data-k="${k}" data-id="${id}" ${n>0?'checked':''} aria-label="${esc(lab)} – ${esc(KIDS[k].name)}"><span></span></label><input class="cnt" type="number" inputmode="numeric" min="1" max="20" value="${n>0?n:2}" data-k="${k}" data-id="${id}" ${n>0?'':'disabled'} aria-label="Počet za den"></td>`}).join('')}</tr>`})}
+  const gs=new Set(ks.map(k=>+KIDS[k].grade||2));let hid=0;
+  for(let g=1;g<=5;g++){const rel=x=>gs.has(g)||ks.some(k=>(+cfg(k).mix[x[0]]||0)>0),rowsG=SKILLS.filter(x=>x[1]===g),nrel=rowsG.filter(rel).length;hid+=rowsG.length-nrel;body+=`<tr class="gr${nrel?'':' xg'}"><td colspan="${ks.length+1}">${g}. třída</td></tr>`;
+    rowsG.forEach(([id,,lab,ex])=>{body+=`<tr${rel([id])?'':' class="xg"'}><td><b>${esc(lab)}</b><span class="ex">${esc(ex)}</span></td>${ks.map(k=>{const n=+cfg(k).mix[id]||0;return `<td class="kc"><label class="tog" style="--k:${KIDS[k].color}"><input type="checkbox" data-k="${k}" data-id="${id}" ${n>0?'checked':''} aria-label="${esc(lab)} – ${esc(KIDS[k].name)}"><span></span></label><input class="cnt" type="number" inputmode="numeric" min="1" max="20" value="${n>0?n:2}" data-k="${k}" data-id="${id}" ${n>0?'':'disabled'} aria-label="Počet za den"></td>`}).join('')}</tr>`})}
   const opts=`<tr class="gr"><td colspan="${ks.length+1}">Rozsahy</td></tr>`+[['max','Počítá do',10,10000],['latA','Indické: první činitel max',12,999],['latB','Indické: druhý činitel max',2,10]].map(([f,l,mi,ma])=>`<tr><td><b>${l}</b></td>${ks.map(k=>`<td class="kc"><input class="cnt wide" type="number" inputmode="numeric" min="${mi}" max="${ma}" value="${esc(cfg(k)[f])}" data-k="${k}" data-f="${f}"></td>`).join('')}</tr>`).join('');
   const tot=`<tr class="tot"><td>Příkladů za den</td>${ks.map(k=>`<td class="kc" id="tot-${k}">${target(k)}</td>`).join('')}</tr>`;
-  $('#cat-body').innerHTML=`<table class="cat"><thead>${head}</thead><tbody>${body}${opts}${tot}</tbody></table>`;
+  $('#cat-body').innerHTML=`<table class="cat${catAll?' all':''}"><thead>${head}</thead><tbody>${body}${opts}${tot}</tbody></table>`+(hid||catAll?`<button class="ghost catall" type="button" id="cat-all">${catAll?'Skrýt úlohy z jiných ročníků':'Ukázat úlohy i z dalších ročníků ('+hid+')'}</button>`:'');
 }
 function catTotals(){Object.keys(KIDS).forEach(k=>{let n=0;document.querySelectorAll(`#cat-body input[type=checkbox][data-k="${k}"]`).forEach(c=>{if(c.checked){const i=document.querySelector(`#cat-body .cnt[data-k="${k}"][data-id="${c.dataset.id}"]`);n+=Math.max(1,Math.min(20,+i.value||1))}});const el=$('#tot-'+k);if(el)el.textContent=n})}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cat-body'))return;catDirty=true;$('#cat-msg').textContent='Neuložené změny';
@@ -333,6 +340,10 @@ async function loadFam(){
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
+document.addEventListener('click',e=>{const t=e.target.closest('.ktab');if(!t)return;selKid=t.dataset.tab;try{localStorage.setItem('pr_tab',selKid)}catch(x){}document.querySelectorAll('.ktab').forEach(b=>{const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});document.querySelectorAll('#kids .kcard').forEach((a,i)=>{a.hidden=Object.keys(KIDS)[i]!==selKid})});
+$('#gear').onclick=()=>{const f=$('#fam'),open=f.hidden;f.hidden=!open;$('#gear').setAttribute('aria-expanded',open);if(open)f.scrollIntoView({behavior:'smooth',block:'start'})};
+$('#ml-copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#ml-copy').textContent='Zkopírováno ✓'}catch(e){$('#ml-copy').textContent='Zkopírujte z adresního řádku'}};
+$('#ml-mail').href='mailto:?subject='+encodeURIComponent('Grand Math Auto – můj odkaz rodiče')+'&body='+encodeURIComponent('Přehled rodiče: '+location.href);
 function renderKidsOnly(){const c=catDirty;catDirty=true;render();catDirty=c}
 function renderFam(){const ks=Object.keys(KIDS);
   $('#fam-list').innerHTML=ks.length?ks.map(k=>{const c=KIDS[k];return `<div class="famrow" data-k="${esc(k)}"><span class="av" style="--k:${esc(c.color)}">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><input class="fr-name" maxlength="30" value="${esc(c.name)}" aria-label="Jméno"><select class="fr-grade" aria-label="Třída">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===(+c.grade||2)?'selected':''}>${g}. třída</option>`).join('')}</select><button class="ghost fr-save" type="button">Uložit</button><button class="ghost fr-del" type="button" aria-label="Smazat ${esc(c.name)}">Smazat</button></div>`}).join(''):'<p class="small mute">Zatím žádné dítě.</p>'}
@@ -429,6 +440,21 @@ html,body{overflow-x:hidden}
 }
 .linkbox[hidden]{display:none!important}
 .mist b.lq{font-size:15px;display:block}
+.linkbox code{display:none}
+.gear{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #ffffff55;background:#120a2266;color:#fff;font:400 16px Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}.gear[aria-expanded="true"]{background:#ffffff26}
+.ktabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:6px 0 2px;scrollbar-width:none}.ktabs::-webkit-scrollbar{display:none}
+.ktab{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:999px;background:#ffffff14;border:1.5px solid #ffffff26;color:#fff;cursor:pointer}
+.ktab .av{width:32px;height:32px;font-size:16px}.ktab b{font:400 18px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.ktab i{font:italic 700 12px 'Barlow Condensed',sans-serif;letter-spacing:.04em;padding:2px 7px;border-radius:8px;background:#2be38a33;color:#9ff5c9}.ktab i.z{background:#ffffff14;color:#ffffffa0}
+.ktab.on{background:color-mix(in srgb,var(--k,#ff2e88) 30%,#120a22);border-color:var(--k,#ff2e88);box-shadow:0 0 0 1px var(--k,#ff2e88),0 6px 18px #0006}
+details.more{margin-top:14px;border-top:1px dashed var(--edge);padding-top:10px}
+details.more>summary{cursor:pointer;list-style:none;font:italic 800 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;display:flex;align-items:center;gap:8px}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:'▾';margin-left:auto;color:#ffffffb0;transition:transform .2s}details.more[open]>summary::after{transform:rotate(180deg)}
+.fam h3{margin-top:18px}
+.mylink{padding:12px 14px;border-radius:14px;background:#ffd23f1a;border:1px solid #ffd23f55;margin:8px 0 4px}.mylink b{display:block;color:#ffd23f;font:400 18px Anton,Impact,sans-serif;letter-spacing:.03em}.mylink span{display:block;font-size:14px;line-height:1.4;margin:4px 0 10px;color:#efe8ff}.mylink .mlb{display:flex;gap:8px;flex-wrap:wrap}.mylink .ghost{text-decoration:none;display:inline-flex;align-items:center}
+.ktab{padding:6px 12px 6px 6px;gap:7px}.ktab .av{width:30px;height:30px}.ktab b{font-size:17px}.ktab i{font-style:normal;min-width:22px;text-align:center}
+.catall{margin:10px 0 4px;width:100%}
+table.cat:not(.all) tr.xg{display:none}
 </style>
 </body>
 </html>

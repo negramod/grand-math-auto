@@ -90,22 +90,40 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <h1>Počítání jako mise</h1>
   <p class="psub">Děti řeší příklady a setřásají Matematickou policii. Vy vidíte, jak jim to jde.</p>
   <ol class="how"><li><b>Založte rodinu</b> – jména dětí a jejich třídu.</li><li><b>Pošlete dětem jejich odkaz</b> – otevřou ho v telefonu a hrají, bez přihlašování. Uvidí jen sourozence.</li><li><b>Sledujte a nastavujte</b> – v přehledu rodiče vidíte, co komu jde, a vybíráte, jaké příklady dostávají.</li></ol>
-  <form class="card newfam" id="newfam">
-    <h2>Založit rodinu</h2>
-    <label for="nf-name">Název rodiny</label>
-    <input id="nf-name" maxlength="40" autocomplete="off" placeholder="Např. Novákovi">
-    <div class="lab2">Děti</div>
-    <div id="nf-kids"></div>
-    <button class="addkid" type="button" id="nf-add">+ Další dítě</button>
-    <button class="btn" type="submit" id="nf-go">Založit</button>
+  <form class="card newfam" id="newfam" data-step="1">
+    <div class="wz-steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wz" data-s="1">
+      <h2>Založit rodinu</h2>
+      <p class="wz-k">Krok 1 ze 4 · Jak se jmenujete?</p>
+      <label for="nf-name">Název rodiny</label>
+      <input id="nf-name" maxlength="40" autocomplete="off" placeholder="Např. Novákovi" enterkeyhint="next">
+      <button class="btn" type="submit">Pokračovat</button>
+    </div>
+    <div class="wz" data-s="2">
+      <h2>Vaše děti</h2>
+      <p class="wz-k">Krok 2 ze 4 · Jméno a třída, kterou dítě chodí</p>
+      <div id="nf-kids"></div>
+      <button class="addkid" type="button" id="nf-add">+ Další dítě</button>
+      <button class="btn" type="submit">Pokračovat</button>
+      <button class="wz-back" type="button" data-back="1">← Zpět</button>
+    </div>
+    <div class="wz" data-s="3">
+      <h2>Co budou počítat</h2>
+      <p class="wz-k">Krok 3 ze 4 · Nastavíme úlohy podle třídy</p>
+      <div id="nf-sum"></div>
+      <p class="small mute">Nic dalšího nastavovat nemusíte. Úlohy i jejich počet kdykoli upravíte v přehledu rodiče – třeba podle toho, co se zrovna berou ve škole.</p>
+      <button class="btn" type="submit" id="nf-go">Založit rodinu</button>
+      <button class="wz-back" type="button" data-back="2">← Zpět</button>
+    </div>
     <p class="small" id="nf-msg"></p>
     <p class="small priv">Jméno, třída a výsledky dětí se ukládají do Google tabulky autora appky a slouží jen pro přehled rodiče. Rodinu i jednotlivé děti můžete kdykoli smazat.</p>
   </form>
   <div class="card famdone" id="famdone" hidden>
+    <div class="wz-steps done" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <h2>Hotovo!</h2>
-    <p class="small">Uložte si oba odkazy. Kdo ztratí odkaz rodiče, ztratí přístup k přehledu.</p>
-    <div class="lnk"><b>Odkaz pro děti</b><span>Otevřete ho na telefonu dítěte (a přidejte na plochu). Uvidí jen sourozence.</span><code id="fd-kid"></code><button class="btn" type="button" data-copy="fd-kid">Kopírovat / sdílet</button></div>
-    <div class="lnk"><b>Odkaz pro rodiče</b><span>Váš přehled a nastavení. Dětem ho nedávejte.</span><code id="fd-par"></code><button class="btn ghost" type="button" data-copy="fd-par">Kopírovat / sdílet</button></div>
+    <p class="wz-k">Krok 4 ze 4 · Pošlete dětem odkaz a uložte si ten svůj</p>
+    <div class="lnk"><b>1. Odkaz pro děti</b><span>Pošlete ho dětem (třeba přes WhatsApp nebo iMessage). Na telefonu ho otevřou a přidají na plochu: v Safari Sdílet → Přidat na plochu. Bez přihlašování, uvidí jen sourozence.</span><code id="fd-kid"></code><button class="btn" type="button" data-copy="fd-kid">Poslat dětem</button></div>
+    <div class="lnk warn"><b>2. Váš odkaz rodiče</b><span><strong>Uložte si ho!</strong> Je to jediný klíč k přehledu, nikam se nepřihlašujete. Když ho ztratíte, k výsledkům se nedostanete. Dětem ho nedávejte.</span><code id="fd-par"></code><div class="lnkb"><button class="btn ghost" type="button" data-copy="fd-par">Zkopírovat</button><a class="btn ghost" id="fd-mail">E-mailem</a></div></div>
     <a class="btn ghost" id="fd-open" target="_top">Otevřít přehled rodiče</a>
   </div>
   <p class="psub small">Máš odkaz od rodiče? Otevři ho a hraj.</p>
@@ -1063,13 +1081,19 @@ $('#newp').addEventListener('submit',e=>{e.preventDefault();const name=$('#np-na
 // ---------- založení rodiny ----------
 function nfRow(){const d=document.createElement('div');d.className='nfk';d.innerHTML='<input placeholder="Jméno" maxlength="30" aria-label="Jméno dítěte"><select aria-label="Třída"><option value="1">1. třída</option><option value="2" selected>2. třída</option><option value="3">3. třída</option><option value="4">4. třída</option><option value="5">5. třída</option></select><button type="button" aria-label="Odebrat">×</button>';d.querySelector('button').onclick=()=>{if(document.querySelectorAll('#nf-kids .nfk').length>1)d.remove()};$('#nf-kids').appendChild(d)}
 nfRow();$('#nf-add').onclick=()=>{if(document.querySelectorAll('#nf-kids .nfk').length<8)nfRow()};
-$('#newfam').addEventListener('submit',e=>{e.preventDefault();const msg=$('#nf-msg');
+function wzGo(n){const f=$('#newfam');f.dataset.step=n;$('#nf-msg').textContent='';const el=f.querySelector('.wz[data-s="'+n+'"] input');if(el&&n<3)setTimeout(()=>el.focus(),50);f.scrollIntoView({block:'start',behavior:'smooth'})}
+function nfKids(){return [...document.querySelectorAll('#nf-kids .nfk')].map(r=>({name:r.querySelector('input').value.trim(),grade:+r.querySelector('select').value})).filter(k=>k.name)}
+document.addEventListener('click',e=>{const b=e.target.closest('.wz-back');if(b)wzGo(+b.dataset.back)});
+$('#newfam').addEventListener('submit',e=>{e.preventDefault();const msg=$('#nf-msg'),st=+$('#newfam').dataset.step;
+  if(st===1){if(!$('#nf-name').value.trim()){msg.textContent='Napište název rodiny, třeba „Novákovi“.';return}wzGo(2);return}
+  if(st===2){const kk=nfKids();if(!kk.length){msg.textContent='Napište jméno aspoň jednoho dítěte.';return}
+    $('#nf-sum').innerHTML=kk.map(k=>{const d=GRADE_DEF[k.grade]||GRADE_DEF[2];return '<div class="nfs"><b>'+esc(k.name)+' <span>'+k.grade+'. třída · počítá do '+d.max+'</span></b><div class="chips">'+Object.keys(d.mix).map(id=>'<i>'+esc(TL[id]||id)+'</i>').join('')+'</div></div>'}).join('');wzGo(3);return}
   const kids=[...document.querySelectorAll('#nf-kids .nfk')].map(r=>({name:r.querySelector('input').value.trim(),grade:+r.querySelector('select').value})).filter(k=>k.name);
   if(!kids.length){msg.textContent='Napište jméno aspoň jednoho dítěte.';return}
   if(!hasGS()){msg.textContent='Založit rodinu jde jen s internetem.';return}
   $('#nf-go').disabled=true;msg.textContent='Zakládám…';
   google.script.run.withSuccessHandler(r=>{$('#nf-go').disabled=false;msg.textContent='';$('#newfam').hidden=true;$('#famdone').hidden=false;
-      $('#fd-kid').textContent=r.kidUrl;$('#fd-par').textContent=r.parentUrl;$('#fd-open').href=r.parentUrl})
+      $('#fd-kid').textContent=r.kidUrl;$('#fd-par').textContent=r.parentUrl;$('#fd-open').href=r.parentUrl;$('#fd-mail').href='mailto:?subject='+encodeURIComponent('Grand Math Auto – můj odkaz rodiče')+'&body='+encodeURIComponent('Přehled rodiče (nedávat dětem): '+r.parentUrl+'\n\nOdkaz pro děti: '+r.kidUrl);$('#famdone').scrollIntoView({block:'start'})})
     .withFailureHandler(()=>{$('#nf-go').disabled=false;msg.textContent='Nepovedlo se, zkuste to znovu.'}).createFamily($('#nf-name').value.trim(),kids)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$('#'+b.dataset.copy).textContent;
   try{if(navigator.share){await navigator.share({title:'Grand Math Auto',url:t});return}}catch(x){}
@@ -1354,6 +1378,14 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .movebox{display:block;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ff2e8833,#ffd23f26);border:1px solid #ffd23f66;color:#fff;text-decoration:none}.movebox b{display:block;font:400 18px Anton,Impact,sans-serif;letter-spacing:.02em;color:#ffd23f}.movebox span{display:block;margin-top:2px;font:500 14px/1.35 Barlow,sans-serif;color:#efe8ff}
 .pav .rkring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ffd23f calc(var(--rk,0)*1%),#ffffff33 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));pointer-events:none}
 .pfrank{margin:4px 0 18px}
+.newfam .wz{display:none;gap:10px}.newfam[data-step="1"] .wz[data-s="1"],.newfam[data-step="2"] .wz[data-s="2"],.newfam[data-step="3"] .wz[data-s="3"]{display:grid}
+.wz-k{margin:-4px 0 4px;font:italic 700 15px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#ffd23f}
+.wz-steps{display:flex;gap:6px;margin-bottom:2px}.wz-steps i{flex:1;height:5px;border-radius:4px;background:#ffffff26}
+.newfam[data-step="1"] .wz-steps i:nth-child(-n+1),.newfam[data-step="2"] .wz-steps i:nth-child(-n+2),.newfam[data-step="3"] .wz-steps i:nth-child(-n+3),.wz-steps.done i{background:linear-gradient(90deg,#ff2e88,#ffd23f)}
+.wz-back{justify-self:center;background:none;border:0;color:#ffffffb0;font:600 15px Barlow,sans-serif;padding:6px 10px;cursor:pointer}
+.nfs{padding:12px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff1f}.nfs b{display:block;font:400 20px Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}.nfs b span{font:italic 700 14px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#ffffffb0;text-transform:none;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips i{font:600 13px Barlow,sans-serif;font-style:normal;padding:4px 9px;border-radius:999px;background:#2ee6a622;border:1px solid #2ee6a666;color:#d9fff0}
+.lnk.warn{background:#ffd23f14;border:1px solid #ffd23f66}.lnk.warn b{color:#ffd23f}.lnkb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lnkb .btn{font-size:17px!important}
 </style>
 </body>
 </html>
