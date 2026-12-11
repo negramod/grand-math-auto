@@ -235,7 +235,7 @@ let selKid=(()=>{try{return localStorage.getItem('pr_tab')||''}catch(e){return '
 function render(){
   $('#linkbox').hidden=!/^https:\/\//.test(kidUrl);$('#kidlink').textContent=kidUrl;
   const days=daysBack(14);
-  const KS=Object.keys(KIDS);if(!KIDS[selKid])selKid=KS[0]||'';
+  const KS=Object.keys(KIDS);if(!KIDS[selKid])selKid=KS.slice().sort((x,y)=>((byDay(y)[today()]||{n:0}).n)-((byDay(x)[today()]||{n:0}).n))[0]||'';
   $('#kids').innerHTML=(KS.length>1?`<nav class="ktabs" role="tablist">${KS.map(k=>{const c=cfg(k),dmk=byDay(k),tnk=(dmk[today()]||{n:0}).n;return `<button type="button" role="tab" class="ktab${k===selKid?' on':''}" data-tab="${esc(k)}" aria-selected="${k===selKid}" style="--k:${c.color}"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><b>${esc(c.name)}</b><i class="${tnk?'':'z'}" title="dnes ${tnk} příkladů">${tnk}</i></button>`}).join('')}</nav>`:'')+KS.map(k=>{
     const c=cfg(k),all=rows.filter(p=>p.kid===k),tg=target(k),dm=byDay(k),dv=Object.values(dm),totN=dv.reduce((a,x)=>a+x.n,0),totOk=dv.reduce((a,x)=>a+x.ok,0),td=dm[today()],tn=td?td.n:0,w7=daysBack(7).reduce((x,d)=>x+((dm[dstr(d)]||{n:0}).n),0),tdm=mission(all.filter(p=>p.date===today()));
     const d7=new Set(days.slice(7).map(dstr)),p7=new Set(days.slice(0,7).map(dstr));
