@@ -455,6 +455,15 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .ktab{padding:6px 12px 6px 6px;gap:7px}.ktab .av{width:30px;height:30px}.ktab b{font-size:17px}.ktab i{font-style:normal;min-width:22px;text-align:center}
 .catall{margin:10px 0 4px;width:100%}
 table.cat:not(.all) tr.xg{display:none}
+/* kartotéka: záložky přirostlé ke kartě dítěte */
+#kids .ktabs{display:flex;gap:4px;align-items:flex-end;margin:22px 0 0;padding:0 0 0 0;overflow-x:auto;scrollbar-width:none}
+#kids .ktab{flex:0 0 auto;border-radius:14px 14px 0 0;border:1px solid var(--edge);border-bottom:0;background:#ffffff0d;padding:9px 14px 8px 9px;box-shadow:none;color:#ffffffc0;position:relative}
+#kids .ktab::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--k);opacity:.7}
+#kids .ktab.on{background:var(--k);border-color:var(--k);color:#120a22;padding-bottom:11px}
+#kids .ktab.on::before{display:none}
+#kids .ktab.on b{color:#120a22}#kids .ktab.on i{background:#120a2233;color:#120a22}#kids .ktab.on i.z{background:#120a221f;color:#120a22b0}
+#kids .ktab.on .av{box-shadow:0 0 0 2px #120a2255}
+#kids .ktabs+.kcard,#kids .ktabs~.kcard{margin-top:0;border-top:6px solid var(--k);border-top-left-radius:0}
 </style>
 </body>
 </html>
