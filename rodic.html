@@ -309,12 +309,12 @@ function aiData(){
       podle_typu:byType,zjisteni:insights(all).map(x=>x.replace(/<[^>]+>/g,'')),
       posledni_chyby:all.filter(p=>!p.ok).slice(-12).map(p=>p.q+' správně '+p.ans+(p.given?' (napsal '+p.given+')':''))}});
 }
-const AIK='pc_ai_last';
+function aik(){return 'pc_ai2_'+String(T||'').slice(0,8)}
 async function runAI(force){
   if(aiBusy||!loaded)return;
   if(!rows.length){$('#ai-text').textContent='Zatím tu nejsou žádné výsledky. Shrnutí napíšu, jakmile kluci něco spočítají.';return}
-  if(!force){let o=null;try{o=JSON.parse(localStorage.getItem(AIK)||'null')}catch(e){}
-    if(o&&o.t){$('#ai-text').textContent=o.t;$('#ai-when').textContent='· '+o.w;$('#ai-go').hidden=false;
+  if(!force){let o=null;try{o=JSON.parse(localStorage.getItem(aik())||'null')}catch(e){}
+    if(o&&o.t){$('#ai-text').textContent=o.t;$('#ai-when').textContent='· '+o.w;$('#ai-go').hidden=false;$('#ai').hidden=false;
       if(o.n===rows.length||Date.now()-o.at<20*60000)return}}
   aiBusy=true;$('#ai-go').hidden=true;$('#ai-note').textContent='';$('#ai-text').textContent='Píšu shrnutí…';
   try{const r=await run('aiSummary',T,JSON.stringify(aiData()),!!force);
@@ -322,7 +322,7 @@ async function runAI(force){
     else if(!r||!r.t){$('#ai').hidden=false;$('#ai-text').textContent=r&&r.msg||'Shrnutí se nepodařilo vytvořit.'}
     else{$('#ai').hidden=false;const t=r.t;$('#ai-text').textContent=t;const d=new Date(r.at||Date.now()),w=d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});$('#ai-when').textContent='· '+w;
       if(r.msg)$('#ai-note').textContent=r.msg;else if(r.left!=null)$('#ai-note').textContent='Dnes ještě '+r.left+'× nové shrnutí.';
-      try{localStorage.setItem(AIK,JSON.stringify({t,w,n:rows.length,at:Date.now()}))}catch(e){}}}
+      try{localStorage.setItem(aik(),JSON.stringify({t,w,n:rows.length,at:Date.now()}))}catch(e){}}}
   catch(e){if(/aiSummary|not a function|nenalezen|not found/i.test(String(e&&e.message||e)))$('#ai').hidden=true;else $('#ai-text').textContent='Shrnutí se nepodařilo vytvořit.'}
   aiBusy=false;$('#ai-go').hidden=false;
 }
