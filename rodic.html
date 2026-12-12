@@ -327,7 +327,7 @@ async function runAI(force){
   aiBusy=false;$('#ai-go').hidden=false;
 }
 $('#ai-go').onclick=()=>runAI(true);
-$('#copy').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Grand Math Auto',text:'Odkaz na počítání',url:kidUrl});return}}catch(e){}try{await navigator.clipboard.writeText(kidUrl);$('#copy').textContent='Zkopírováno'}catch(e){$('#copy').textContent='Označte a zkopírujte ručně'}};
+$('#copy').onclick=async()=>{try{if(navigator.share){await navigator.share({url:kidUrl});return}}catch(e){}try{await navigator.clipboard.writeText(kidUrl);$('#copy').textContent='Zkopírováno'}catch(e){$('#copy').textContent='Označte a zkopírujte ručně'}};
 render();
 const BOOT=window.BOOT||{},T=BOOT.token;
 const run=(fn,...a)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));

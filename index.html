@@ -1096,7 +1096,7 @@ $('#newfam').addEventListener('submit',e=>{e.preventDefault();const msg=$('#nf-m
       $('#fd-kid').textContent=r.kidUrl;$('#fd-par').textContent=r.parentUrl;$('#fd-open').href=r.parentUrl;$('#fd-mail').href='mailto:?subject='+encodeURIComponent('Grand Math Auto – můj odkaz rodiče')+'&body='+encodeURIComponent('Přehled rodiče (nedávat dětem): '+r.parentUrl+'\n\nOdkaz pro děti: '+r.kidUrl);$('#famdone').scrollIntoView({block:'start'})})
     .withFailureHandler(()=>{$('#nf-go').disabled=false;msg.textContent='Nepovedlo se, zkuste to znovu.'}).createFamily($('#nf-name').value.trim(),kids)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$('#'+b.dataset.copy).textContent;
-  try{if(navigator.share){await navigator.share({title:'Grand Math Auto',url:t});return}}catch(x){}
+  try{if(navigator.share&&b.dataset.copy==='fd-kid'){await navigator.share({url:t});return}}catch(x){}
   try{await navigator.clipboard.writeText(t);b.textContent='Zkopírováno ✓'}catch(x){b.textContent='Označte a zkopírujte ručně'}});
 
 /* ---------- obrazovky ---------- */
