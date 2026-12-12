@@ -214,7 +214,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <li><span class="n">3</span><div><b>Na nule ujedeš, na pětce BUSTED</b><span>Shoď hvězdičky na nulu a mise je splněná. Na 5 hvězdách tě zatknou a musíš utéct z cely: 3 správně za sebou.</span></div></li>
       <li><span class="n">4</span><div><b>Ulož lup do trezoru</b><span>Po misi otevři trezor, jinak lup propadne. Když tě během mise zatknou, lup ti zabaví policie. Za lup si v profilu kupuješ nová auta.</span></div></li>
     </ol>
-    <p class="rnote">Misí dáš za den, kolik chceš. Stejná mise od třetí jízdy za den platí jen půlku – zkus i jiné.</p>
+    <p class="rnote">Každou misi z nástěnky dáš jednou za den, zítra je zase plná. Myšmaš můžeš jezdit pořád.</p>
     <button class="btn" id="rules-close" type="button">Jasně, jedem!</button>
   </div>
 </div>
@@ -455,6 +455,7 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
   <div class="bar"><button class="hback" id="bback" type="button" aria-label="Zpět domů"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="cnt">NÁSTĚNKA MISÍ</span><span class="wal" id="b-wal">$0</span></div>
   <h1 class="bh">Vyber misi</h1>
   <p class="bs">Každá mise vyplácí lup. Je tvůj, jen když ho na konci uložíš do trezoru. A když tě chytí policie, lup ti zabaví.</p>
+  <p class="bprog" id="b-prog"></p>
   <div class="mlist" id="mlist"></div>
 </section>
 <style>
@@ -472,6 +473,10 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 .mt small{display:block;font:600 14px/1.25 Barlow,sans-serif;color:#d9d1f2;margin-top:3px}
 .mt i{display:block;font:italic 700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#2be38a;margin-top:3px}
 .mpay{text-align:right;font:400 26px/1 Anton,Impact,sans-serif;color:#2be38a;white-space:nowrap}.mpay small{display:block;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#d9d1f2;margin-top:3px}
+.bprog{font:italic 800 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffd23f;margin:0 0 12px}
+.mcard.used{opacity:.55;filter:grayscale(.7);cursor:default;box-shadow:none;transform:none}.mcard.used .mt b{text-decoration:line-through;text-decoration-thickness:3px}
+.stamp{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-10deg);padding:4px 10px;border:3px solid #2be38a;border-radius:6px;color:#2be38a;font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.08em;background:#120a22cc;filter:none;pointer-events:none}
+.mcard.used .mpay{visibility:hidden}
 .mtag{position:absolute;top:-11px;left:12px;padding:3px 9px;border-radius:6px;background:linear-gradient(90deg,#ff2e88,#ffc94a);color:#1a0b2e;font:400 13px/1 Anton,Impact,sans-serif;letter-spacing:.06em}
 .lootc{margin:16px auto 6px;max-width:320px;padding:14px 16px;border-radius:14px;background:#120a22d9;border:2px solid #2be38a99}
 .lootc i{display:block;font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#d9d1f2}
@@ -1119,7 +1124,7 @@ $('#pf-del2').onclick=()=>{const msg=$('#pf-msg');if(!hasGS()){msg.textContent='
 // pravidla: tlačítko na úvodní obrazovce, poprvé se u každého hráče ukážou samy
 const openRules=()=>{$('#rules').hidden=false;$('#rules-close').focus()};
 $('#rules-open').onclick=openRules;
-$('#rules-close').onclick=()=>{$('#rules').hidden=true;if(kid)LS.set('pc_rules4_'+kid,1)};
+$('#rules-close').onclick=()=>{$('#rules').hidden=true;if(kid)LS.set('pc_rules5_'+kid,1)};
 $('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rules-close').click()});
 // ---------- hodnosti: dlouhodobý cíl podle počtu splněných misí (názvy v jednom poli – jdou snadno přejmenovat) ----------
 const RANKS=[{n:0,name:'Nováček'},{n:3,name:'Učeň'},{n:8,name:'Šikula'},{n:15,name:'Profík'},{n:25,name:'Eso'},{n:40,name:'Mistr'},{n:60,name:'Legenda'},{n:100,name:'Nesmrtelný'}];
@@ -1165,7 +1170,7 @@ function renderKids(){moveHint();
   const list=players.filter(p=>!p.deleted).map(p=>p.id).filter(known).map(id=>{const b=base(id);return{id,name:b.name,color:b.color,av:b.avatar||'',g:(b.grade||2)+'. třída',d:kidDetail(id)}});
   $('#kids').innerHTML=list.map(p=>`<button class="kid" data-kid="${esc(p.id)}" style="--k:${/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#ff2e88'}"><span class="av${p.av?' emo':''}">${esc(p.av||(p.name||'?').charAt(0).toUpperCase())}</span><span class="kt"><i>${esc(p.g)}</i><b>${esc(p.name)}</b><small>${esc(p.d)}</small></span><svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#ffffffb3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 }
-$('#kids').addEventListener('click',e=>{const b=e.target.closest('.kid');if(!b)return;kid=b.dataset.kid;LS.set('pc_kid',kid);load(kid);show('home');renderHome();if(!LS.get('pc_rules4_'+kid,0))openRules()});
+$('#kids').addEventListener('click',e=>{const b=e.target.closest('.kid');if(!b)return;kid=b.dataset.kid;LS.set('pc_kid',kid);load(kid);show('home');renderHome();if(!LS.get('pc_rules5_'+kid,0))openRules()});
 function loadPlayers(){if(!hasGS()||!FAM_T)return;google.script.run.withFailureHandler(e=>{if(String(e&&e.message||e).includes('Neplatn')){LS.set('pc_fam',null);FAM_T=null;show('start')}}).withSuccessHandler(ps=>{if(!Array.isArray(ps))return;players=ps;LS.set('pc_players',ps);if(screen==='pick')renderKids();if((screen==='home'||screen==='profile')&&kid&&!known(kid)){kid=null;LS.set('pc_kid',null);show('pick')}else if(screen==='home')renderHome()}).getPlayers(FAM_T)}
 let npGrade=2;
 $('#addp').onclick=()=>{$('#newp').hidden=false;$('#addp').hidden=true;$('#np-msg').textContent='';setTimeout(()=>$('#np-name').focus(),50)};
@@ -1221,7 +1226,7 @@ const curMisKey=()=>'pc_cm_'+kid;
 function curMisId(){const o=LS.get(curMisKey(),null);return o&&o.date===today()?o.id:'mix'}
 function misById(id){const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)||MIX_M}
 function mdGet(){const o=LS.get('pc_md_'+kid,null);return o&&o.date===today()?o:{date:today(),c:{}}}
-function payOf(M,daily,cnt){let p=M.pay;if(daily)p*=2;if(cnt>=2)p=Math.ceil(p/2);return p}
+function payOf(M,daily){return daily?M.pay*2:M.pay}
 function deckOf(mix,skip){const L=[];ORDER.forEach(t=>{if(t==='mulseq'||(skip&&skip.includes(t)))return;for(let i=0;i<(+mix[t]||0);i++)L.push(t)});for(let i=L.length-1;i>0;i--){const j=R(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}
 function planMis(id,n){const c=cfg(kid),M=misById(id),out=[];
   if(!M.f.length){let d=[];for(let i=0;i<n;i++){if(!d.length)d=deckOf(c.mix);out.push(d.shift()||'add')}return out}
@@ -1240,14 +1245,15 @@ function walEarn(list){list.forEach(e=>wPend.push(Object.assign({kid},e)));LS.se
 addEventListener('online',walFlush);
 // nástěnka
 function openBoard(){const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
-  $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,isD,cnt);
-    return `<button type="button" class="mcard${isD?' dly':''}" data-m="${M.id}">${isD?'<span class="mtag">MISE DNE ×2</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${cnt?'<i>✓ '+cnt+'× dnes'+(cnt>=2?' · teď za půlku':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>do trezoru</small></span></button>`}).join('')}
-$('#mlist').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(b)startPlay(b.dataset.m)});
+  $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,isD),used=M.id!=='mix'&&cnt>0;
+    return `<button type="button" class="mcard${isD?' dly':''}${used?' used':''}" data-m="${M.id}"${used?' disabled aria-label="'+esc(M.n)+' – dnes splněno"':''}>${isD&&!used?'<span class="mtag">MISE DNE ×2</span>':''}${used?'<span class="stamp">SPLNĚNO</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${M.id==='mix'?'<i>Volná jízda – můžeš pořád'+(cnt?' · dnes '+cnt+'×':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>${used?'dnes hotovo':'do trezoru'}</small></span></button>`}).join('');
+  const nd=L.filter(M=>M.id!=='mix'),dn=nd.filter(M=>md.c[M.id]).length;$('#b-prog').textContent=nd.length?(dn>=nd.length?'Nástěnka vyloupená! Zítra bude zase plná – a Myšmaš jede pořád.':'Dnes splněno '+dn+' z '+nd.length+' misí. Zítra se nástěnka obnoví.'):''}
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(b&&!b.disabled)startPlay(b.dataset.m)});
 $('#bback').onclick=()=>{show('home');renderHome()};
 // lup po misi → trezor nebo rovnou do sejfu
 let LOOT=null,doneStage='',TZ=null;
 function lootNew(busted){const M=misById(curMisId()),c=cfg(kid),md=mdGet(),cnt=md.c[M.id]||0,isD=misDaily(c.grade,c)===M.id;
-  const amt=payOf(M,isD,cnt);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);
+  const amt=payOf(M,isD);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);
   if(busted){LOOT=null;LS.set('pc_loot_'+kid,null);doneStage='banked';
     $('#d-loot').innerHTML=`<div class="lootc lost"><i>LUP ZABAVEN</i><b>${money(0)}</b><small>Chytila tě policie a vzala ti ${money(amt)}. Příště jim ujeď!</small></div>`;
     $('#more').textContent='Další mise';$('#home2').textContent='Domů';return}
