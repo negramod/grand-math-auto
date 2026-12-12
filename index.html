@@ -562,7 +562,7 @@ function runner(){var ok=function(){},ko=function(){};var p=new Proxy({},{get:fu
   if(k==='withSuccessHandler')return function(f){ok=f;return p};if(k==='withFailureHandler')return function(f){ko=f;return p};
   return function(){var a=[].slice.call(arguments);call(k,a).then(function(x){ok(x)},function(e){ko(e)})}}});return p}
 window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})}};
-window.GMA_CALL=call;
+window.GMA_CALL=call;window.GMA_URL=API;
 if(q.get('hra')){window.BOOT.mode='pg';return}
 if(r){location.replace('rodic.html'+location.search);return}
 if(d){try{var LSf=localStorage.getItem('pc_fam');}catch(e){}
@@ -844,7 +844,7 @@ function plan(n){const m=cfg(kid).mix,list=[];ORDER.forEach(t=>{for(let i=0;i<(+
   for(let i=0;i<out.length;i++){if(out[i]!=='mulseq')continue;const b=Math.floor(i/10)*10,cnt=out.slice(b,i).filter(t=>t==='mulseq').length;
     if(cnt>=2||out[i-1]==='mulseq')out[i]=others.length?others[R(0,others.length-1)]:'add'}
   return out}
-function startPlay(id){free=false;if(id)LS.set(curMisKey(),{date:today(),id});queue=weakMix(planMis(curMisId(),30));show('play');nextProblem()}
+function startPlay(id){free=false;if(id)LS.set(curMisKey(),{date:today(),id});ev(id?'mise_start':'mise_pokracuje',curMisId());queue=weakMix(planMis(curMisId(),30));show('play');nextProblem()}
 function nextProblem(){
   let t=queue.shift();if(!t){queue=planMis(curMisId(),30);t=queue.shift()}
   let p;
@@ -860,7 +860,7 @@ function hud(bump){if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess
   const el=$('#pstars');el.innerHTML=starsHTML(w);if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   $('#pcnt').textContent=cntTxt(m,cur&&!cur.rec?1:0)}
 function stones(){hud()}
-function bust(){if(!cur)return;cur.bad=true;
+function bust(){if(!cur)return;cur.bad=true;ev('busted',cur.t);
   snd('bust');const sn=document.createElement('div');sn.className='siren';document.body.appendChild(sn);setTimeout(()=>{sn.remove()},1000);hud(true)}
 function setPrompt(html,cls){const el=$('#prompt');el.innerHTML=html;el.className='prompt '+(cls||'')}
 function drawStage(state){
@@ -1054,8 +1054,8 @@ function partyDone(kind){const el=$('#s-done');el.classList.remove('go');void el
   else if(kind==='ride'){setTimeout(()=>burst(36,{x:50,y:16,spread:360,power:34}),350)}}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=['#ff6a1f','#7a4dff','#16a058','#ffc21a','#2d8cff'];for(let i=0;i<40;i++){const e=document.createElement('i');e.className='conf';e.style.left=R(0,100)+'vw';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
 $('#more').onclick=()=>{if(doneStage==='loot'){tzStart();return}openBoard()};
-$('#home2').onclick=()=>{if(doneStage==='loot'){const lost=LOOT?LOOT.amt:0;bank(false);bankedView('skip',0,lost);return}show('home');renderHome()};
-$('#pback').onclick=()=>{if(TZ){tzEnd(false);return}if(PG){PG=null;cur=null;pgMenu();return}cur=null;show('home');renderHome()};
+$('#home2').onclick=()=>{if(doneStage==='loot'){ev('lup_propadl','utekl bez lupu');const lost=LOOT?LOOT.amt:0;bank(false);bankedView('skip',0,lost);return}show('home');renderHome()};
+$('#pback').onclick=()=>{if(!TZ&&!PG)ev('mise_prerusena',cur?cur.t:'');if(TZ){tzEnd(false);return}if(PG){ev('pg_prerusena',PG.mode);PG=null;cur=null;pgMenu();return}cur=null;show('home');renderHome()};
 
 /* ---------- statistiky ---------- */
 const kidSess=k=>Object.values(sessions).filter(s=>s&&s.kid===k).sort((a,b)=>a.date<b.date?-1:1);
@@ -1208,6 +1208,25 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
 /* ---------- obrazovky ---------- */
 function show(n){screen=n;if(n==='pick'){renderKids();const fn=LS.get('pc_famname','');$('#famnote').textContent=(fn?'Rodina '+fn+'. ':'')+'Další dítě přidá rodič ve svém přehledu.'}document.body.classList.toggle('playing',n==='play');if(n!=='play'){const y=$('#yay');if(y)y.hidden=true}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));if(n!=='play')scrollTo(0,0)}
 function refresh(){if(screen==='home')renderHome()}
+// ---------- anonymní analytika: fronta událostí, odesílá se dávkově (list „udalosti“) ----------
+const EV=(()=>{let dev='x',q=[];try{dev=localStorage.getItem('gma_dev');if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('gma_dev',dev)}q=JSON.parse(localStorage.getItem('gma_evq')||'[]')}catch(e){}
+  return{q,dev,sid:Math.random().toString(36).slice(2,10),vis:Date.now(),busy:false,ctx:()=>({}),tok:()=>null,names:()=>[]}})();
+function evSave(){try{localStorage.setItem('gma_evq',JSON.stringify(EV.q.slice(-400)))}catch(e){}}
+function evClean(s){s=String(s==null?'':s).replace(/\s+/g,' ').trim();EV.names().forEach(n=>{if(n&&n.length>1)s=s.split(n).join('dítě')});return s.slice(0,60)}
+function ev(name,detail,extra){EV.q.push(Object.assign({e:name,d:evClean(detail),ts:Date.now(),s:EV.sid,dev:EV.dev},EV.ctx(),extra||{}));if(EV.q.length>400)EV.q=EV.q.slice(-400);evSave();if(EV.q.length>=20)evFlush()}
+function evFlush(beacon){const t=EV.tok();if(!t||!EV.q.length||EV.busy)return;const b=EV.q.slice(0,60),body=JSON.stringify({fn:'logEvents',args:[t,JSON.stringify(b)]});
+  const done=()=>{EV.q=EV.q.slice(b.length);evSave()};
+  if(beacon&&navigator.sendBeacon&&window.GMA_URL){try{if(navigator.sendBeacon(GMA_URL,new Blob([body],{type:'text/plain;charset=utf-8'})))done()}catch(e){}return}
+  EV.busy=true;const fin=ok=>{EV.busy=false;if(ok)done()};
+  if(window.GMA_CALL)GMA_CALL('logEvents',[t,JSON.stringify(b)]).then(n=>fin(typeof n==='number'),()=>fin(false));
+  else if(typeof google!=='undefined'&&google.script)google.script.run.withSuccessHandler(n=>fin(typeof n==='number')).withFailureHandler(()=>fin(false)).logEvents(t,JSON.stringify(b));else EV.busy=false}
+setInterval(()=>evFlush(),20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ev('skryto','',{dur:Date.now()-EV.vis});evFlush(true)}else{EV.vis=Date.now();ev('zobrazeno')}});
+addEventListener('pagehide',()=>evFlush(true));
+document.addEventListener('click',e=>{const el=e.target.closest('button,summary,a,input[type=checkbox],input[type=radio],select,[data-ev]');if(!el||el.closest('#pad,#cpad,[data-noev]'))return;
+  const lab=el.dataset.ev||(el.tagName==='SUMMARY'?'sekce:'+(el.childNodes[0]||el).textContent:'')||(el.dataset.dk!=null?'mise-dne:'+(el.value||'auto'):'')||(el.dataset.mid?'mise:'+el.dataset.mid+(el.type==='radio'?':dne':''):'')||(el.dataset.m?'mise:'+el.dataset.m:'')||el.id||(el.type==='checkbox'||el.type==='radio'?el.type+':'+(el.name||''):'')||el.getAttribute('aria-label')||el.textContent;
+  ev(el.tagName==='SUMMARY'?(el.parentElement.open?'zavrel':'otevrel'):'klik',lab)},true);
+EV.tok=()=>BOOT.mode==='pg'?LS.get('pg_tok',null):FAM_T;EV.ctx=()=>BOOT.mode==='pg'?{r:'pg'}:(kid?{kid,g:+(cfg(kid)||{}).grade||0}:{});EV.names=()=>(LS.get('pc_players',[])||[]).map(p=>p&&p.name).filter(Boolean).concat(LS.get('pg_kids',[]).map(k=>k&&k.name).filter(Boolean));
 // ---------- nástěnka misí: každá mise má zaměření (4 ze 6 příkladů) a výplatu ----------
 const MIX_M={id:'mix',ic:'🎲',n:'Myšmaš',d:'Od všeho trochu',f:[],pay:10};
 const MIS={
@@ -1244,7 +1263,7 @@ function walFlush(){if(!hasGS()||!FAM_T||wBusy||!wPend.length)return;const k=wPe
 function walEarn(list){list.forEach(e=>wPend.push(Object.assign({kid},e)));LS.set('pc_wpend',wPend);walPaint();walFlush()}
 addEventListener('online',walFlush);
 // nástěnka
-function openBoard(){const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
+function openBoard(){ev('nastenka');const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
   $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,isD),used=M.id!=='mix'&&cnt>0;
     return `<button type="button" class="mcard${isD?' dly':''}${used?' used':''}" data-m="${M.id}"${used?' disabled aria-label="'+esc(M.n)+' – dnes splněno"':''}>${isD&&!used?'<span class="mtag">MISE DNE ×2</span>':''}${used?'<span class="stamp">SPLNĚNO</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${M.id==='mix'?'<i>Volná jízda – můžeš pořád'+(cnt?' · dnes '+cnt+'×':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>${used?'dnes hotovo':'do trezoru'}</small></span></button>`}).join('');
   const nd=L.filter(M=>M.id!=='mix'),dn=nd.filter(M=>md.c[M.id]).length;$('#b-prog').textContent=nd.length?(dn>=nd.length?'Nástěnka vyloupená! Zítra bude zase plná – a Myšmaš jede pořád.':'Dnes splněno '+dn+' z '+nd.length+' misí. Zítra se nástěnka obnoví.'):''}
@@ -1253,7 +1272,7 @@ $('#bback').onclick=()=>{show('home');renderHome()};
 // lup po misi → trezor nebo rovnou do sejfu
 let LOOT=null,doneStage='',TZ=null;
 function lootNew(busted){const M=misById(curMisId()),c=cfg(kid),md=mdGet(),cnt=md.c[M.id]||0,isD=misDaily(c.grade,c)===M.id;
-  const amt=payOf(M,isD);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);
+  const amt=payOf(M,isD);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);ev(busted?'mise_zatcen':'mise_splnena',M.id+(isD?':dne':''));
   if(busted){LOOT=null;LS.set('pc_loot_'+kid,null);doneStage='banked';
     $('#d-loot').innerHTML=`<div class="lootc lost"><i>LUP ZABAVEN</i><b>${money(0)}</b><small>Chytila tě policie a vzala ti ${money(amt)}. Příště jim ujeď!</small></div>`;
     $('#more').textContent='Další mise';$('#home2').textContent='Domů';return}
@@ -1270,14 +1289,14 @@ function bankedView(kind,tot,lost){show('done');const el=$('#s-done');el.classNa
   $('#d-big').innerHTML='';$('#d-clean').textContent='';$('#d-res').innerHTML='';$('#d-streak').textContent='';$('#d-msg').innerHTML=kind==='tz'?'Za lup si v profilu kupuješ nová auta.':'Příště ho ulož do trezoru!';
   $('#d-loot').innerHTML=kind==='tz'?`<div class="lootc"><i>DO SEJFU</i><b>+${money(tot)}</b><small>V sejfu máš ${money(walBal())}</small></div>`:`<div class="lootc lost"><i>PROPADLO</i><b>${money(lost||0)}</b><small>V sejfu máš ${money(walBal())}</small></div>`;
   $('#more').textContent='Další mise';$('#home2').textContent='Domů';partyDone('mise');if(kind==='tz'){snd('win');burst(50,{x:50,y:30,spread:360,power:40})}}
-function tzStart(){const c=cfg(kid);TZ={miss:0,amt:LOOT?LOOT.amt:0};show('play');
+function tzStart(){ev('trezor_start');const c=cfg(kid);TZ={miss:0,amt:LOOT?LOOT.amt:0};show('play');
   const p=gen('mulseq',{grade:c.grade,max:Math.max(20,Math.min(100,c.max||100))});cur=p;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
   $('#ptype').textContent='FINÁLE';$('#pcta').textContent='Otevři trezor a ulož lup!';setPrompt('Zadej chybějící čísla z řady. Máš dva pokusy – jinak lup propadne.','');padMode();drawStage();tzHud()}
 function tzHud(){$('#pcnt').textContent='TREZOR · LUP '+money(TZ?TZ.amt:0);$('#pstars').innerHTML=''}
 function tzWrong(){beep(0);TZ.miss++;typed='';const eq=$('#eq');if(eq)eq.classList.add('shake');
   if(TZ.miss<2){drawStage('no');setTimeout(()=>{if(!TZ)return;drawStage();locked=false;setPrompt('Vedle! Ještě jeden pokus.','pgfb')},500);locked=true;return}
   while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}locked=true;drawStage();setPrompt('Trezor odolal, lup propadl. Kód byl: <b>'+esc(cur.answers.join(', '))+'</b>','pgfb');setTimeout(()=>tzEnd(false),2200)}
-function tzEnd(ok){const lost=LOOT?LOOT.amt:0;TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t,lost)}
+function tzEnd(ok){ev(ok?'trezor_ok':'trezor_fail');const lost=LOOT?LOOT.amt:0;TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t,lost)}
 // avatary za lup
 const AVP=[0,0,0,0,15,20,25,30,40,50,65,80,100,130,160,200];
 const avOwned=i=>AVP[i]===0||(wal().owned||[]).includes('av'+i)||AVS[i]===(base(kid)||{}).avatar;
@@ -1285,7 +1304,7 @@ let pfWant=-1;
 function pfBuyPaint(){const el=$('#pf-buy');if(!el)return;if(pfWant<0){el.innerHTML='';return}const p=AVP[pfWant],have=walBal(),a=AVS[pfWant];
   el.innerHTML=have>=p?`<div class="buyc"><span>Koupit ${a} za <b>${money(p)}</b>? V sejfu máš ${money(have)}.</span><button type="button" class="btn" id="pf-buyb">Koupit</button></div>`:`<div class="buyc"><span>${a} stojí <b>${money(p)}</b>. Chybí ti ${money(p-have)} – splň další mise.</span></div>`}
 document.addEventListener('click',e=>{if(e.target.id!=='pf-buyb')return;const i=pfWant,b=e.target;if(i<0)return;if(!hasGS()){b.textContent='Jen s internetem';return}if(wPend.some(x=>x.kid===kid)){walFlush();$('#pf-msg').textContent='Ještě ukládám lup do sejfu – zkus to za chvilku.';return}b.disabled=true;b.textContent='Kupuju…';
-  google.script.run.withSuccessHandler(w=>{walSet(kid,w);pfAv=AVS[i];pfWant=-1;pfPaint();$('#pf-msg').textContent='Koupeno! Ulož profil, ať ho máš i na kartě.'}).withFailureHandler(er=>{b.disabled=false;b.textContent='Koupit';$('#pf-msg').textContent=String(er&&er.message||'Nákup se nepovedl.')}).walletBuy(kid,FAM_T,'av'+i,AVP[i])});
+  google.script.run.withSuccessHandler(w=>{walSet(kid,w);ev('nakup','av'+i);pfAv=AVS[i];pfWant=-1;pfPaint();$('#pf-msg').textContent='Koupeno! Ulož profil, ať ho máš i na kartě.'}).withFailureHandler(er=>{b.disabled=false;b.textContent='Koupit';$('#pf-msg').textContent=String(er&&er.message||'Nákup se nepovedl.')}).walletBuy(kid,FAM_T,'av'+i,AVP[i])});
 
 /* ---------- hra pro rodiče: denní zkouška a souboj s dítětem ---------- */
 const PG_SETS={1:['add20','sub20','cmp','seq'],2:['addx','subx','missing','mul25','sipky','pavucina','pyramida','mulseq'],3:['mul','div','missmul','mul1d','order','sipky','pavucina','pyramida','divr','round10'],4:['mulbig','div1d','round100','fracof','fracpic','add1000','order'],5:['add10000','mulbig','div1d','fracadd','fracpic','fracof','round100']};
@@ -1304,7 +1323,7 @@ function pgList(types,g,rnd){const orig=Math.random;if(rnd)Math.random=rnd;try{c
 const fmtT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+pad2(s%60)};
 const fmtS=ms=>(ms<10000?(ms/1000).toFixed(1).replace('.',','):Math.round(ms/1000))+' s';
 const pgDoneKey=g=>'pg_d_'+today()+'_'+g;
-function pgMenu(){show('pg');const me=pgMe();$('#pg-nick').value=me.nick||'';
+function pgMenu(){ev('pg_menu');show('pg');const me=pgMe();$('#pg-nick').value=me.nick||'';
   $('#pg-msg').textContent=pgTok()?'':'Hru otevřete z přehledu rodiny – tlačítkem „Vyzkoušej se“.';
   $('#pg-grades').innerHTML=[1,2,3,4,5].map(g=>{const d=LS.get(pgDoneKey(g),null);return `<button type="button" data-g="${g}" class="${d?'done':''}">${g}.<small>${d?d.ok+'/'+PG_N+' ✓':'třída'}</small></button>`}).join('');
   const ks=LS.get('pg_kids',[]).filter(k=>k&&Object.keys(k.types||{}).length);
@@ -1317,7 +1336,7 @@ $('#pg-kids').addEventListener('click',e=>{const ed=e.target.closest('.pged');if
   const ts=Object.keys(k.types).filter(t=>SKILLS[t]&&t!=='lattice');if(!ts.length)return;const g=Math.max(1,Math.min(5,+k.grade||2));
   pgStart({mode:'duel',grade:g,kid:k,list:pgList(ts,g)})});
 $('#pg-nick').addEventListener('change',()=>{const me=pgMe();me.nick=$('#pg-nick').value.trim().slice(0,20);LS.set('pg_me',me)});
-function pgStart(o){PG=Object.assign(o,{i:0,res:[]});show('play');pgNext()}
+function pgStart(o){ev('pg_'+o.mode+'_start',String(o.grade));PG=Object.assign(o,{i:0,res:[]});show('play');pgNext()}
 function pgNext(){if(!PG)return;if(PG.i>=PG.list.length){pgEnd();return}
   const p=PG.list[PG.i];cur=p;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
   $('#ptype').textContent=(TL[p.t]||'').toUpperCase();$('#pcta').textContent=CTA[p.t]||'Spočítej to!';setPrompt(cur.hint||HINT[p.t]||'','');padMode();drawStage();pgHud()}
@@ -1327,7 +1346,7 @@ function pgAnswer(ok,v){const ms=Date.now()-t0;PG.res[PG.i]={t:cur.t,ok,ms,q:sol
   if(ok){drawStage('ok');setPrompt('<b style="color:var(--ok)">Správně · '+fmtS(ms)+'</b>','');pgHud();setTimeout(()=>{PG.i++;pgNext()},650);return}
   while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}typed='';drawStage();
   setPrompt('Správně je: <b>'+esc(solved())+'</b>','pgfb');pgHud();setTimeout(()=>{PG.i++;pgNext()},2300)}
-function pgEnd(){const P=PG;PG=null;cur=null;const ok=P.res.filter(r=>r.ok).length,ms=P.res.reduce((a,r)=>a+Math.min(r.ms,180000),0);show('pgdone');
+function pgEnd(){const P=PG;PG=null;cur=null;const ok=P.res.filter(r=>r.ok).length,ms=P.res.reduce((a,r)=>a+Math.min(r.ms,180000),0);ev('pg_'+P.mode+'_konec',P.grade+'. tř. '+ok+'/'+P.res.length,{dur:ms});show('pgdone');
   $('#pgd-board').innerHTML='';$('#pgd-detail').innerHTML='';
   if(P.mode==='daily'){LS.set(pgDoneKey(P.grade),{ok,ms});
     $('#pgd-top').textContent='Denní zkouška · '+P.grade+'. třída';$('#pgd-big').innerHTML=ok+'/'+PG_N+'<small>čas '+fmtT(ms)+'</small>';
@@ -1352,7 +1371,7 @@ function pgBoardHTML(b){if(!b||!b.top){$('#pgd-board').innerHTML='';return}
   const f=(b.family||[]).filter(r=>!r.me);if(f.length)h+='<h3 class="pgbh">Vaše rodina dnes</h3><table class="pgtab">'+f.map(r=>`<tr><td>${esc(r.nick||'Rodič')} · ${r.grade}. třída</td><td class="r">${r.ok}/${r.n} · ${fmtT(r.ms)}</td></tr>`).join('')+'</table>';
   $('#pgd-board').innerHTML=h}
 $('#pgd-back').onclick=()=>pgMenu();
-if(BOOT.mode==='pg')pgMenu();
+ev('start',BOOT.mode==='pg'?'rodicovska hra':(BOOT.pages?'pages':'google'));if(BOOT.mode==='pg')pgMenu();
 else{loadPlayers();
 if(!FAM_T)show('start');else if(kid&&known(kid)){load(kid);show('home');renderHome()}else show('pick');}
 }

@@ -156,7 +156,7 @@ function runner(){var ok=function(){},ko=function(){};var p=new Proxy({},{get:fu
   if(k==='withSuccessHandler')return function(f){ok=f;return p};if(k==='withFailureHandler')return function(f){ko=f;return p};
   return function(){var a=[].slice.call(arguments);call(k,a).then(function(x){ok(x)},function(e){ko(e)})}}});return p}
 window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})}};
-window.GMA_CALL=call;
+window.GMA_CALL=call;window.GMA_URL=API;
 
 })();</script>
 <script>
@@ -246,7 +246,7 @@ function render(){
   $('#linkbox').hidden=!/^https:\/\//.test(kidUrl);$('#kidlink').textContent=kidUrl;
   const days=daysBack(14);
   const KS=Object.keys(KIDS);if(!KIDS[selKid])selKid=KS.slice().sort((x,y)=>((byDay(y)[today()]||{n:0}).n)-((byDay(x)[today()]||{n:0}).n))[0]||'';
-  $('#kids').innerHTML=(KS.length>1?`<nav class="ktabs" role="tablist">${KS.map(k=>{const c=cfg(k),dmk=byDay(k),tnk=(dmk[today()]||{n:0}).n;return `<button type="button" role="tab" class="ktab${k===selKid?' on':''}" data-tab="${esc(k)}" aria-selected="${k===selKid}" style="--k:${c.color}"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><b>${esc(c.name)}</b><i class="${tnk?'':'z'}" title="dnes ${tnk} příkladů">${tnk}</i></button>`}).join('')}</nav>`:'')+KS.map(k=>{
+  $('#kids').innerHTML=(KS.length>1?`<nav class="ktabs" role="tablist">${KS.map(k=>{const c=cfg(k),dmk=byDay(k),tnk=(dmk[today()]||{n:0}).n;return `<button type="button" role="tab" class="ktab${k===selKid?' on':''}" data-tab="${esc(k)}" data-ev="zalozka-dite" aria-selected="${k===selKid}" style="--k:${c.color}"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><b>${esc(c.name)}</b><i class="${tnk?'':'z'}" title="dnes ${tnk} příkladů">${tnk}</i></button>`}).join('')}</nav>`:'')+KS.map(k=>{
     const c=cfg(k),all=rows.filter(p=>p.kid===k),tg=target(k),dm=byDay(k),dv=Object.values(dm),totN=dv.reduce((a,x)=>a+x.n,0),totOk=dv.reduce((a,x)=>a+x.ok,0),td=dm[today()],tn=td?td.n:0,w7=daysBack(7).reduce((x,d)=>x+((dm[dstr(d)]||{n:0}).n),0),tdm=mission(all.filter(p=>p.date===today()));
     const d7=new Set(days.slice(7).map(dstr)),p7=new Set(days.slice(0,7).map(dstr));
     const a1=acc(all.filter(p=>d7.has(p.date))),a0=acc(all.filter(p=>p7.has(p.date)));
@@ -325,6 +325,25 @@ function pgKids(){const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v.leng
     ORDER.forEach(t=>{const a=all.filter(p=>p.t===t);if(a.length<3)return;const okA=a.filter(p=>p.ok);ty[t]={pct:acc(a),ms:Math.min(120000,med((okA.length?okA:a).map(p=>p.ms)))}});
     return{name:KIDS[k].name,grade:KIDS[k].grade||2,color:KIDS[k].color||'#ffd23f',types:ty}}).filter(k=>Object.keys(k.types).length)}
 $('#pgcta').onclick=()=>{try{localStorage.setItem('pg_tok',JSON.stringify(T));localStorage.setItem('pg_kids',JSON.stringify(pgKids()))}catch(e){}};
+// ---------- anonymní analytika: fronta událostí, odesílá se dávkově (list „udalosti“) ----------
+const EV=(()=>{let dev='x',q=[];try{dev=localStorage.getItem('gma_dev');if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('gma_dev',dev)}q=JSON.parse(localStorage.getItem('gma_evq')||'[]')}catch(e){}
+  return{q,dev,sid:Math.random().toString(36).slice(2,10),vis:Date.now(),busy:false,ctx:()=>({}),tok:()=>null,names:()=>[]}})();
+function evSave(){try{localStorage.setItem('gma_evq',JSON.stringify(EV.q.slice(-400)))}catch(e){}}
+function evClean(s){s=String(s==null?'':s).replace(/\s+/g,' ').trim();EV.names().forEach(n=>{if(n&&n.length>1)s=s.split(n).join('dítě')});return s.slice(0,60)}
+function ev(name,detail,extra){EV.q.push(Object.assign({e:name,d:evClean(detail),ts:Date.now(),s:EV.sid,dev:EV.dev},EV.ctx(),extra||{}));if(EV.q.length>400)EV.q=EV.q.slice(-400);evSave();if(EV.q.length>=20)evFlush()}
+function evFlush(beacon){const t=EV.tok();if(!t||!EV.q.length||EV.busy)return;const b=EV.q.slice(0,60),body=JSON.stringify({fn:'logEvents',args:[t,JSON.stringify(b)]});
+  const done=()=>{EV.q=EV.q.slice(b.length);evSave()};
+  if(beacon&&navigator.sendBeacon&&window.GMA_URL){try{if(navigator.sendBeacon(GMA_URL,new Blob([body],{type:'text/plain;charset=utf-8'})))done()}catch(e){}return}
+  EV.busy=true;const fin=ok=>{EV.busy=false;if(ok)done()};
+  if(window.GMA_CALL)GMA_CALL('logEvents',[t,JSON.stringify(b)]).then(n=>fin(typeof n==='number'),()=>fin(false));
+  else if(typeof google!=='undefined'&&google.script)google.script.run.withSuccessHandler(n=>fin(typeof n==='number')).withFailureHandler(()=>fin(false)).logEvents(t,JSON.stringify(b));else EV.busy=false}
+setInterval(()=>evFlush(),20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ev('skryto','',{dur:Date.now()-EV.vis});evFlush(true)}else{EV.vis=Date.now();ev('zobrazeno')}});
+addEventListener('pagehide',()=>evFlush(true));
+document.addEventListener('click',e=>{const el=e.target.closest('button,summary,a,input[type=checkbox],input[type=radio],select,[data-ev]');if(!el||el.closest('#pad,#cpad,[data-noev]'))return;
+  const lab=el.dataset.ev||(el.tagName==='SUMMARY'?'sekce:'+(el.childNodes[0]||el).textContent:'')||(el.dataset.dk!=null?'mise-dne:'+(el.value||'auto'):'')||(el.dataset.mid?'mise:'+el.dataset.mid+(el.type==='radio'?':dne':''):'')||(el.dataset.m?'mise:'+el.dataset.m:'')||el.id||(el.type==='checkbox'||el.type==='radio'?el.type+':'+(el.name||''):'')||el.getAttribute('aria-label')||el.textContent;
+  ev(el.tagName==='SUMMARY'?(el.parentElement.open?'zavrel':'otevrel'):'klik',lab)},true);
+EV.tok=()=>T;EV.names=()=>Object.values(KIDS||{}).map(k=>k&&k.name).filter(Boolean);
 // ---------- nástěnka misí: každá mise má zaměření (4 ze 6 příkladů) a výplatu ----------
 const MIX_M={id:'mix',ic:'🎲',n:'Myšmaš',d:'Od všeho trochu',f:[],pay:10};
 const MIS={
@@ -363,7 +382,7 @@ async function runAI(force){
   try{const r=await run('aiSummary',T,JSON.stringify(aiData()),!!force);
     if(r&&!r.t&&/není zapnuté/.test(r.msg||'')){$('#ai').hidden=true}
     else if(!r||!r.t){$('#ai').hidden=false;$('#ai-text').textContent=r&&r.msg||'Shrnutí se nepodařilo vytvořit.'}
-    else{$('#ai').hidden=false;const t=r.t;$('#ai-text').textContent=t;const d=new Date(r.at||Date.now()),w=d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});$('#ai-when').textContent='· '+w;
+    else{$('#ai').hidden=false;ev(force?'ai_nove':'ai_zobrazeno');const t=r.t;$('#ai-text').textContent=t;const d=new Date(r.at||Date.now()),w=d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});$('#ai-when').textContent='· '+w;
       if(r.msg)$('#ai-note').textContent=r.msg;else if(r.left!=null)$('#ai-note').textContent='Dnes ještě '+r.left+'× nové shrnutí.';
       try{localStorage.setItem(aik(),JSON.stringify({t,w,n:rows.length,at:Date.now()}))}catch(e){}}}
   catch(e){if(/aiSummary|not a function|nenalezen|not found/i.test(String(e&&e.message||e)))$('#ai').hidden=true;else $('#ai-text').textContent='Shrnutí se nepodařilo vytvořit.'}
@@ -379,7 +398,7 @@ async function loadFam(){
   try{const d=await run('getFamilyData',T);
     $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
     setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
-    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();if(!window.__evOpen){window.__evOpen=1;ev('otevreno',BOOT.pages?'pages':'google')}$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
