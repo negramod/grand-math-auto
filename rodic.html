@@ -116,6 +116,11 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 .pgcta .ic{font-size:34px;line-height:1}.pgcta b{display:block;font:400 22px Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#ffd23f}.pgcta span{display:block;font:500 14px/1.35 Barlow,system-ui,sans-serif;color:#efe8ff}.pgcta .go{margin-left:auto;font:400 26px Anton,Impact,sans-serif;color:#ffd23f}
 </style>
 <a class="pgcta" id="pgcta" href="index.html?hra=1" hidden><span class="ic" aria-hidden="true">🎯</span><span><b>Vyzkoušej se</b><span>Zvládli byste jejich třídu? Denní zkouška s žebříčkem rodičů a souboj s dětmi.</span></span><span class="go" aria-hidden="true">›</span></a>
+<style>
+.mrows{display:grid;gap:6px}.mrow{display:grid;grid-template-columns:auto 28px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--edge)}
+.mrow .mi{font-size:22px;text-align:center}.mrow .mn b{display:block;font-size:15px}.mrow .mn small{color:var(--mute);font-size:12px}
+.dly{font-size:13px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:4px;cursor:pointer}.dly.auto{margin-top:8px}.dly input{accent-color:#ffd23f;width:18px;height:18px}
+</style>
 <section class="card ai" id="ai" hidden>
   <h2>Shrnutí od AI <i id="ai-when"></i></h2>
   <div class="aitext" id="ai-text">Až se načtou výsledky, napíšu, jak dětem počítání jde.</div>
@@ -125,7 +130,7 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 
 <section class="card catc" id="cat">
   <h2>Úlohy podle ročníků</h2>
-  <p class="small mute">Zaškrtněte, co má které dítě dostávat, a kolik takových příkladů denně. Uloží se a appka si to u dítěte načte při dalším otevření.</p>
+  <p class="small mute">Zaškrtněte, které úlohy dítě dostává v misi Myšmaš a jako doplněk ostatních misí. Číslo říká, jak často – úloha s trojkou přijde třikrát častěji než s jedničkou. Uloží se a appka si to u dítěte načte při dalším otevření.</p>
   <div class="catwrap" id="cat-body"></div>
   <div class="aibar"><button class="sbtn" id="cat-save">Uložit</button><button class="ghost" id="cat-reset">Zahodit změny</button><span class="small mute" id="cat-msg"></span></div>
 </section>
@@ -266,6 +271,7 @@ function render(){
       <p class="small mute">Zelená = napoprvé správně, červená = s chybou, čárkovaně = denní cíl.</p>
       <h3>Co mu nejde <span class="small mute">(14 dní)</span></h3>${ins.length?'<ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="small mute">Zatím nic výrazného – potřebuju víc spočítaných příkladů.</p>'}
       <h3>Poslední chyby</h3><ul class="mist">${mist}</ul>
+      ${misCard(k,c)}
       <details class="more"${tdy.length?' open':''}><summary>Dnes spočítal <span class="mute">(${tdy.length})</span></summary>${todayList}</details>
       <details class="more"><summary>Podle typu příkladu</summary><p class="small mute" style="margin:0">posledních 14 dní · úspěšnost napoprvé · průměrný čas</p>${types}</details>
       <details class="more"><summary>Po dnech</summary>${dayTbl}</details>
@@ -282,7 +288,7 @@ function renderCat(){
   let body='';
   const gs=new Set(ks.map(k=>+KIDS[k].grade||2));let hid=0;
   for(let g=1;g<=5;g++){const rel=x=>gs.has(g)||ks.some(k=>(+cfg(k).mix[x[0]]||0)>0),rowsG=SKILLS.filter(x=>x[1]===g),nrel=rowsG.filter(rel).length;hid+=rowsG.length-nrel;body+=`<tr class="gr${nrel?'':' xg'}"><td colspan="${ks.length+1}">${g}. třída</td></tr>`;
-    rowsG.forEach(([id,,lab,ex])=>{body+=`<tr${rel([id])?'':' class="xg"'}><td><b>${esc(lab)}</b><span class="ex">${esc(ex)}</span></td>${ks.map(k=>{const n=+cfg(k).mix[id]||0;return `<td class="kc"><label class="tog" style="--k:${KIDS[k].color}"><input type="checkbox" data-k="${k}" data-id="${id}" ${n>0?'checked':''} aria-label="${esc(lab)} – ${esc(KIDS[k].name)}"><span></span></label><input class="cnt" type="number" inputmode="numeric" min="1" max="20" value="${n>0?n:2}" data-k="${k}" data-id="${id}" ${n>0?'':'disabled'} aria-label="Počet za den"></td>`}).join('')}</tr>`})}
+    rowsG.forEach(([id,,lab,ex])=>{body+=`<tr${rel([id])?'':' class="xg"'}><td><b>${esc(lab)}</b><span class="ex">${esc(ex)}</span></td>${ks.map(k=>{const n=+cfg(k).mix[id]||0;return `<td class="kc"><label class="tog" style="--k:${KIDS[k].color}"><input type="checkbox" data-k="${k}" data-id="${id}" ${n>0?'checked':''} aria-label="${esc(lab)} – ${esc(KIDS[k].name)}"><span></span></label><input class="cnt" type="number" inputmode="numeric" min="1" max="20" value="${n>0?n:2}" data-k="${k}" data-id="${id}" ${n>0?'':'disabled'} aria-label="Jak často"></td>`}).join('')}</tr>`})}
   const opts=`<tr class="gr"><td colspan="${ks.length+1}">Rozsahy</td></tr>`+[['max','Počítá do',10,10000],['latA','Indické: první činitel max',12,999],['latB','Indické: druhý činitel max',2,10]].map(([f,l,mi,ma])=>`<tr><td><b>${l}</b></td>${ks.map(k=>`<td class="kc"><input class="cnt wide" type="number" inputmode="numeric" min="${mi}" max="${ma}" value="${esc(cfg(k)[f])}" data-k="${k}" data-f="${f}"></td>`).join('')}</tr>`).join('');
   const tot=`<tr class="tot"><td>Příkladů za den</td>${ks.map(k=>`<td class="kc" id="tot-${k}">${target(k)}</td>`).join('')}</tr>`;
   $('#cat-body').innerHTML=`<table class="cat${catAll?' all':''}"><thead>${head}</thead><tbody>${body}${opts}${tot}</tbody></table>`+(hid||catAll?`<button class="ghost catall" type="button" id="cat-all">${catAll?'Skrýt úlohy z jiných ročníků':'Ukázat úlohy i z dalších ročníků ('+hid+')'}</button>`:'');
@@ -296,7 +302,7 @@ async function saveCat(){
   for(const k of Object.keys(KIDS)){const mix={};ORDER.forEach(id=>mix[id]=0);
     document.querySelectorAll(`#cat-body input[type=checkbox][data-k="${k}"]`).forEach(c=>{if(c.checked){const i=document.querySelector(`#cat-body .cnt[data-k="${k}"][data-id="${c.dataset.id}"]`);mix[c.dataset.id]=Math.max(1,Math.min(20,Math.round(+i.value||1)))}});
     if(!ORDER.some(id=>mix[id]>0)){msg.textContent=KIDS[k].name+' musí mít zapnutou aspoň jednu úlohu.';return}
-    const o={mix};document.querySelectorAll(`#cat-body .cnt[data-f][data-k="${k}"]`).forEach(i=>o[i.dataset.f]=Math.max(+i.min,Math.min(+i.max,Math.round(+i.value||+i.min))));outs[k]=o}
+    const o={mix},kp=configs[k]||{};if(kp.missions)o.missions=kp.missions;if(kp.daily)o.daily=kp.daily;document.querySelectorAll(`#cat-body .cnt[data-f][data-k="${k}"]`).forEach(i=>o[i.dataset.f]=Math.max(+i.min,Math.min(+i.max,Math.round(+i.value||+i.min))));outs[k]=o}
   msg.textContent='Ukládám…';
   try{for(const k of Object.keys(outs)){await run('saveConfig',T,k,JSON.stringify(outs[k]));configs[k]=outs[k]}
     catDirty=false;msg.textContent='Uloženo – dětem se to projeví při příštím otevření appky.';render()}
@@ -319,6 +325,33 @@ function pgKids(){const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v.leng
     ORDER.forEach(t=>{const a=all.filter(p=>p.t===t);if(a.length<3)return;const okA=a.filter(p=>p.ok);ty[t]={pct:acc(a),ms:Math.min(120000,med((okA.length?okA:a).map(p=>p.ms)))}});
     return{name:KIDS[k].name,grade:KIDS[k].grade||2,color:KIDS[k].color||'#ffd23f',types:ty}}).filter(k=>Object.keys(k.types).length)}
 $('#pgcta').onclick=()=>{try{localStorage.setItem('pg_tok',JSON.stringify(T));localStorage.setItem('pg_kids',JSON.stringify(pgKids()))}catch(e){}};
+// ---------- nástěnka misí: každá mise má zaměření (4 ze 6 příkladů) a výplatu ----------
+const MIX_M={id:'mix',ic:'🎲',n:'Myšmaš',d:'Od všeho trochu',f:[],pay:100};
+const MIS={
+  1:[MIX_M,{id:'add20',ic:'➕',n:'Sčítačka',d:'Sčítání do 20',f:['add20'],pay:110},{id:'sub20',ic:'➖',n:'Odčítačka',d:'Odčítání do 20',f:['sub20'],pay:110},{id:'cmp',ic:'⚖️',n:'Kdo s koho',d:'Porovnávání čísel',f:['cmp'],pay:110},{id:'seq',ic:'👣',n:'Stopování',d:'Číselné řady',f:['seq'],pay:120}],
+  2:[MIX_M,{id:'x10',ic:'🚧',n:'Přes desítku',d:'Sčítání a odčítání přes desítku',f:['addx','subx'],pay:130},{id:'miss',ic:'🕵️',n:'Záhadná čísla',d:'Rovnice – které číslo chybí',f:['missing'],pay:130},{id:'mul25',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka 2, 3, 4, 5, 10',f:['mul25'],pay:130},{id:'dbl',ic:'👯',n:'Dvojníci',d:'Dvojnásobek a polovina',f:['dbl'],pay:120},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:150},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:140}],
+  3:[MIX_M,{id:'lat',ic:'💎',n:'Indická loupež',d:'Indické násobení',f:['lattice'],pay:200},{id:'mul3',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a rovnice s násobením',f:['mul','missmul'],pay:140},{id:'div',ic:'💰',n:'Dělení kořisti',d:'Dělení, i se zbytkem',f:['div','divr'],pay:150},{id:'mul1d',ic:'🧠',n:'Násobení zpaměti',d:'Dvojciferné × jednociferné',f:['mul1d'],pay:160},{id:'ord',ic:'🚦',n:'Přednost v jízdě',d:'Násobení má přednost',f:['order'],pay:150},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:150},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:140},{id:'big3',ic:'🏙️',n:'Velké město',d:'Do 1000 a zaokrouhlování',f:['add1000','round10'],pay:140}],
+  4:[MIX_M,{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:180},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:180},{id:'frac4',ic:'🍕',n:'Pizza gang',d:'Zlomky',f:['fracof','fracpic'],pay:170},{id:'r100',ic:'🎯',n:'Odhadce',d:'Zaokrouhlování na stovky',f:['round100'],pay:130},{id:'mul4',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a dělení',f:['mul','div'],pay:130}],
+  5:[MIX_M,{id:'frac5',ic:'🍕',n:'Pizza gang',d:'Sčítání zlomků',f:['fracadd','fracpic'],pay:180},{id:'big5',ic:'🏙️',n:'Velké město',d:'Do 10 000',f:['add10000'],pay:160},{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:180},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:180}]};
+const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>M.id==='mix'||!sel||sel.includes(M.id))}
+function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
+const money=n=>'$'+Math.round(n).toLocaleString('cs-CZ');
+
+let WALL={};const misOpen={};
+function misCard(k,c){const g=c.grade||KIDS[k].grade||2,all=misAll(g),sel=Array.isArray(c.missions)&&c.missions.length?c.missions:null,dly=c.daily||'',auto=misDaily(g,c),w=WALL[k];
+  return `<details class="more mis" data-mo="${k}"${misOpen[k]?' open':''}><summary>Mise a lup${w?` <span class="mute">(${money(w.bal)} v sejfu)</span>`:''}</summary>
+  <p class="small mute" style="margin:0 0 8px">Zaškrtnuté mise dítě uvidí na nástěnce. Každá mise má zaměření (4 ze 6 příkladů), zbytek doplní úlohy z katalogu níž. Mise dne vyplácí dvojnásobek – nastavte ji na to, co potřebuje trénovat.</p>
+  <div class="mrows">${all.map(M=>{const on=M.id==='mix'||!sel||sel.includes(M.id);return `<div class="mrow"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}</b><small>${esc(M.d)} · ${money(M.pay)}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
+  <label class="dly auto"><input type="radio" name="dly-${k}" data-dk="${k}" value="" ${!dly?'checked':''}> Mise dne se střídá sama${!dly?' (dnes: '+esc((all.find(M=>M.id===auto)||MIX_M).n)+')':''}</label>
+  <p class="small mute" id="ms-${k}" style="margin:6px 0 0">${w?'V sejfu '+money(w.bal)+(w.today?' · dnes vydělal '+money(w.today):''):''}</p></details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mo)misOpen[d.dataset.mo]=d.open},true);
+document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.mk||t.dataset.dk;if(!k)return;
+  const ids=[...document.querySelectorAll(`input[data-mk="${k}"]`)].filter(x=>x.checked).map(x=>x.dataset.mid);
+  const r=document.querySelector(`input[data-dk="${k}"]:checked`),daily=r?r.value:'';if(daily&&!ids.includes(daily))ids.push(daily);
+  const o=Object.assign({},configs[k]||{},{missions:ids,daily});const msg=document.getElementById('ms-'+k);if(msg)msg.textContent='Ukládám…';
+  try{await run('saveConfig',T,k,JSON.stringify(o));configs[k]=o;if(msg)msg.textContent='Uloženo – na nástěnce se to projeví při dalším otevření appky.'}catch(er){if(msg)msg.textContent='Uložení se nepodařilo, zkuste to znovu.'}});
+function loadWallets(){if(!(window.BOOT&&BOOT.pages)&&!(typeof google!=='undefined'))return;run('getWallets',T).then(w=>{WALL=w||{};render()}).catch(()=>{})}
 function aik(){return 'pc_ai2_'+String(T||'').slice(0,8)}
 async function runAI(force){
   if(aiBusy||!loaded)return;
@@ -346,7 +379,7 @@ async function loadFam(){
   try{const d=await run('getFamilyData',T);
     $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
     setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
-    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}

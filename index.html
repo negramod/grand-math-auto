@@ -209,11 +209,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <div class="rbox">
     <h2 id="rules-h">JAK SE HRAJE</h2>
     <ol>
-      <li><span class="n">1</span><div><b>Hledá tě policie</b><span>Každá mise začíná na 3 hvězdičkách wanted levelu.</span></div></li>
-      <li><span class="n">2</span><div><b>Správně = −½ hvězdičky</b><span>Chyba přidá půl hvězdičky a příklad zkusíš znovu. Napodruhé ti ukážeme výsledek a příklad se ti za chvíli vrátí.</span></div></li>
-      <li><span class="n">3</span><div><b>Na nule ujedeš, na pětce BUSTED</b><span>Shoď hvězdičky na nulu a mise je splněná – bez chyby za 6 příkladů. Na 5 hvězdách tě zatknou a musíš utéct z cely: 3 správně za sebou.</span></div></li>
+      <li><span class="n">1</span><div><b>Vyber si misi</b><span>Na nástěnce je víc misí, každá je o něčem jiném a vyplácí lup. Mise dne platí dvojnásobek.</span></div></li>
+      <li><span class="n">2</span><div><b>Hledá tě policie</b><span>Mise začíná na 3 hvězdičkách. Správně = −½ hvězdičky. Chyba přidá půl hvězdičky a příklad zkusíš znovu.</span></div></li>
+      <li><span class="n">3</span><div><b>Na nule ujedeš, na pětce BUSTED</b><span>Shoď hvězdičky na nulu a mise je splněná. Na 5 hvězdách tě zatknou a musíš utéct z cely: 3 správně za sebou.</span></div></li>
+      <li><span class="n">4</span><div><b>Ulož lup do trezoru</b><span>Po misi otevři trezor a dostaneš bonus +50 %. Za lup si v profilu kupuješ nová auta.</span></div></li>
     </ol>
-    <p class="rnote">Misí můžeš dát za den, kolik chceš. Každá začíná znovu na 3 hvězdičkách.</p>
+    <p class="rnote">Misí dáš za den, kolik chceš. Stejná mise od třetí jízdy za den platí jen půlku – zkus i jiné.</p>
     <button class="btn" id="rules-close" type="button">Jasně, jedem!</button>
   </div>
 </div>
@@ -244,7 +245,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <path d="M50.4466 10.7176C52.393 10.7176 54.1055 10.9887 55.5838 11.5307C57.062 12.0481 58.2199 12.8614 59.0576 13.9701C59.8952 15.0542 60.3143 16.4462 60.3143 18.1462V28.605H52.4793L52.1097 27.3483C51.5184 27.8164 50.7545 28.2107 49.8183 28.531C48.9067 28.8266 47.7857 28.9746 46.4553 28.9746C45.3467 28.9746 44.3241 28.7776 43.3879 28.3834C42.4517 27.9892 41.7 27.3607 41.1333 26.4984C40.5667 25.6361 40.2834 24.5151 40.2834 23.1354C40.2834 21.1644 40.8993 19.6735 42.1313 18.6634C43.3878 17.6533 45.3095 17.1483 47.8964 17.1483H51.8141V16.9635C51.8141 16.6925 51.5552 16.4583 51.0378 16.2612C50.5204 16.0395 49.732 15.9288 48.6727 15.9288C47.7365 15.9288 46.714 16.0151 45.6054 16.1875C44.5213 16.3354 43.4864 16.557 42.5008 16.8527V12.0483C43.4617 11.6294 44.6814 11.3089 46.1597 11.0872C47.6626 10.8408 49.0916 10.7176 50.4466 10.7176ZM50.1878 21.6571C49.0792 21.6571 48.5248 22.0636 48.5248 22.8766C48.5248 23.6897 48.956 24.0961 49.8183 24.0961C50.2864 24.0961 50.6685 24.0224 50.9642 23.8745C51.2844 23.7267 51.5677 23.5294 51.8141 23.283V21.6571H50.1878Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
 <path d="M40.2466 17.2962C39.335 17.2962 38.3122 17.3578 37.1789 17.481C36.0456 17.6042 35.1341 17.789 34.4442 18.0354V28.605H25.5005V11.0872H34.2595L34.4442 12.0851C35.0848 11.7402 35.9225 11.4321 36.9573 11.1611C38.0167 10.8655 39.1132 10.7176 40.2466 10.7176V17.2962Z" fill="white"/>
 </svg>
-</div>
+</div><span class="wal" id="h-wal">$0</span>
     <button class="pav" id="who2" type="button" aria-label="Přepnout hráče"><span class="rkring" aria-hidden="true"></span><span id="pav-i">B</span><i><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4h7l-2-2M10 8H3l2 2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></div>
   <h1 class="hello" id="hello">Ahoj!</h1>
   <div class="plab">TVŮJ POSTUP</div>
@@ -294,7 +295,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="grades kh" id="pf-grade"><button type="button" data-g="1">1.</button><button type="button" data-g="2">2.</button><button type="button" data-g="3">3.</button><button type="button" data-g="4">4.</button><button type="button" data-g="5">5.</button></div>
     <p class="note kh" id="pf-gnote" hidden>Se změnou třídy dostaneš příklady pro tu třídu.</p>
     <div class="lab2">Tvoje auto</div>
-    <div class="avs" id="pf-av"></div>
+    <div class="avs" id="pf-av"></div><div id="pf-buy"></div>
     <div class="lab2">Tvoje barva</div>
     <div class="cols" id="pf-col"></div>
     <label class="sw"><input type="checkbox" id="pf-snd"><span></span>Zvuky ve hře</label>
@@ -418,7 +419,7 @@ body.safe .pad .go{background:linear-gradient(180deg,#3cf2b0,#14a675);color:#062
 <section class="scr done" id="s-done"><div class="fsimg"></div><div class="rays" aria-hidden="true"></div><div class="fsin">
   <h1 id="d-title">Mise splněna</h1><div class="fsub2" id="d-sub"></div><div class="fstars" id="d-big"></div><div class="dclean" id="d-clean"></div>
   <div class="fsp"></div>
-  <div class="dres" id="d-res"></div><div class="dstreak" id="d-streak"></div><p class="dmsg" id="d-msg"></p>
+  <div class="dres" id="d-res"></div><div class="dstreak" id="d-streak"></div><p class="dmsg" id="d-msg"></p><div id="d-loot"></div>
   <button class="btn" id="more">Další mise</button>
   <button class="btn ghost" id="home2">Domů</button></div>
 </section>
@@ -450,6 +451,38 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 
 </div>
 
+<section class="scr board" id="s-board">
+  <div class="bar"><button class="hback" id="bback" type="button" aria-label="Zpět domů"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="cnt">NÁSTĚNKA MISÍ</span><span class="wal" id="b-wal">$0</span></div>
+  <h1 class="bh">Vyber misi</h1>
+  <p class="bs">Každá mise vyplácí lup. Na konci ho uložíš do trezoru – a když trezor otevřeš, dostaneš bonus.</p>
+  <div class="mlist" id="mlist"></div>
+</section>
+<style>
+.wal{flex:none;padding:6px 12px;border-radius:999px;background:#120a22cc;border:1.5px solid #2be38a99;color:#2be38a;font:400 20px/1 Anton,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.hhead .wal{margin-left:auto;margin-right:12px}
+.board .bh{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:18px 0 6px}
+.board .bs{font:500 15px/1.4 Barlow,sans-serif;color:#efe8ff;margin:0 0 14px}
+.mlist{display:grid;gap:10px;padding-bottom:20px}
+.mcard{position:relative;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;width:100%;padding:14px 14px;border-radius:12px;border:2px solid #0f0820;background:#1e1233eb;color:#fff;text-align:left;box-shadow:0 4px 0 #0f0820;cursor:pointer}
+.mcard:active{transform:translateY(3px);box-shadow:0 1px 0 #0f0820}
+.mcard.dly{background:linear-gradient(120deg,#ff2e8840,#ffc94a33),#1e1233;border-color:#ffd23f;margin-top:10px}
+.mic{font-size:36px;line-height:1;text-align:center}
+.mt{min-width:0}.mt b{display:block;font:400 22px/1.05 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.mt small{display:block;font:600 14px/1.25 Barlow,sans-serif;color:#d9d1f2;margin-top:3px}
+.mt i{display:block;font:italic 700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#2be38a;margin-top:3px}
+.mpay{text-align:right;font:400 26px/1 Anton,Impact,sans-serif;color:#2be38a;white-space:nowrap}.mpay small{display:block;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#d9d1f2;margin-top:3px}
+.mtag{position:absolute;top:-11px;left:12px;padding:3px 9px;border-radius:6px;background:linear-gradient(90deg,#ff2e88,#ffc94a);color:#1a0b2e;font:400 13px/1 Anton,Impact,sans-serif;letter-spacing:.06em}
+.lootc{margin:16px auto 6px;max-width:320px;padding:14px 16px;border-radius:14px;background:#120a22d9;border:2px solid #2be38a99}
+.lootc i{display:block;font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#d9d1f2}
+.lootc b{display:block;font:400 56px/1.05 Anton,Impact,sans-serif;color:#2be38a;text-shadow:0 2px 0 #0f0820}
+.lootc small{display:block;font:600 14px Barlow,sans-serif;color:#ffd23f;min-height:1em}
+.lootq{max-width:320px;margin:6px auto 4px;font:600 16px/1.35 Barlow,sans-serif;text-shadow:0 1px 8px #0d051ab3}.lootq b{color:#ffd23f}
+.buyc{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#ffffff12;border:1px solid #ffd23f66;font:600 15px/1.35 Barlow,sans-serif}.buyc b{color:#ffd23f}
+.buyc .btn{min-height:44px;font-size:18px;padding:0 16px}
+#pf-av button.lock{position:relative;filter:grayscale(.6);opacity:.75}#pf-av button.lock.want{filter:none;opacity:1}#pf-av button.lock i{position:absolute;left:3px;right:3px;bottom:3px;padding:2px 0;border-radius:5px;background:#120a22e6;font:800 11px/1 'Barlow Condensed',sans-serif;color:#ffd23f;font-style:normal;text-align:center}
+#s-done.banked .fstars,#s-done.banked .dres,#s-done.banked .dclean{display:none}
+#pf-av button.want{outline:3px solid #ffd23f;outline-offset:1px}
+</style>
 <section class="scr pg" id="s-pg">
   <div class="hhead"><div class="lg-sm"><svg viewBox="0 0 120 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grand Math Auto">
 <path d="M104.515 0C106.556 0 108.211 1.65463 108.211 3.69572V27.3754C108.505 27.3575 108.801 27.3483 109.098 27.3483C112.066 27.3483 115.042 28.0289 117.181 30.1677C119.302 32.2887 120 35.2078 120 38.1399V48.9314C120 50.9725 118.345 52.6272 116.304 52.6272H107.361C106.856 52.6272 106.376 52.5257 105.938 52.3428C105.5 52.5256 105.019 52.6272 104.515 52.6272H95.5715C95.0061 52.6272 94.4705 52.4997 93.9914 52.2727C93.476 52.4279 92.9505 52.5591 92.4157 52.6661C91.258 52.8977 90.0083 52.9967 88.6972 52.9967C87.6498 52.9967 86.6007 52.9129 85.5872 52.7141C86.3403 53.739 86.9051 54.8946 87.2857 56.1558C87.6636 56.7355 87.8841 57.4272 87.8841 58.1707V69.6274C87.8841 71.6685 86.2294 73.3232 84.1884 73.3232H5.21118C3.17009 73.3232 1.51546 71.6685 1.51546 69.6274V58.1707C1.51546 56.6553 2.42777 55.3536 3.73289 54.7832V52.7011C3.73289 51.2311 4.60417 49.9007 5.95176 49.3133C7.30488 48.7235 8.86398 48.3363 10.5389 48.0851C12.1982 47.8155 13.8118 47.6747 15.3744 47.6747C17.6362 47.6748 19.7766 47.9867 21.7318 48.6954C22.3589 48.9149 22.9605 49.1789 23.5313 49.4887C23.9094 48.9973 24.408 48.6039 24.9833 48.3525V34.7267C24.3737 35.427 23.6483 36.0435 22.8351 36.5721L22.8355 36.5724C22.8349 36.5728 22.8342 36.5732 22.8337 36.5735C22.8273 36.5777 22.821 36.582 22.8146 36.5862L22.8142 36.5858C20.2246 38.2764 16.603 38.805 12.6762 38.805C11.7206 38.805 10.6717 38.7643 9.53596 38.6874C8.3667 38.6326 7.23326 38.5256 6.13799 38.3626C5.05894 38.2254 4.01297 38.0273 3.10996 37.7133C1.62414 37.1965 0.628344 35.7957 0.628344 34.2226V29.1225C0.628344 28.9498 0.640835 28.7787 0.664435 28.61C0.187806 27.6321 3.39341e-05 26.6008 0 25.6116C0 24.2843 0.335373 22.9696 1.09175 21.8141C0.357112 20.4103 0.110799 18.8566 0.110799 17.3699C0.11085 14.0497 1.41061 11.0838 4.32767 9.23099C6.83347 7.61563 9.98663 7.02186 13.3786 7.02186C13.9273 7.02187 14.5027 7.05144 15.0987 7.10343C15.7127 7.13246 16.3086 7.18707 16.8805 7.27306C17.1904 7.30508 17.5106 7.3431 17.8123 7.39143H24.6133C24.7619 7.39143 24.9095 7.40127 25.0554 7.41886C25.2014 7.40135 25.3498 7.39143 25.5004 7.39143H34.2594C34.7621 7.39143 35.2447 7.49261 35.6857 7.67727C35.7852 7.6496 35.8849 7.6218 35.9852 7.59535C37.3709 7.21077 38.795 7.02186 40.2465 7.02186C41.23 7.02186 42.1233 7.40662 42.7855 8.03313C43.6749 7.77649 44.623 7.58048 45.6114 7.43222C47.2706 7.16265 48.8839 7.02186 50.4465 7.02186C52.7084 7.02186 54.849 7.33375 56.8043 8.04251C57.4793 8.27878 58.1248 8.56656 58.7341 8.90762C59.4064 7.9886 60.4926 7.39143 61.7185 7.39143H70.1078C70.6189 7.39143 71.1089 7.49649 71.5558 7.68702C71.6929 7.64999 71.8308 7.6142 71.9694 7.57947C73.4095 7.1997 74.9136 7.02186 76.4645 7.02186C79.0763 7.02189 81.7756 7.70087 83.6751 9.81494C84.189 9.3742 84.7484 8.98026 85.3541 8.63838L85.5407 8.53552C87.4498 7.49605 89.5564 7.02188 91.7646 7.02186L91.8754 7.02294V3.69572C91.8754 1.65463 93.53 0 95.5711 0H104.515Z" fill="#120A22"/>
@@ -469,8 +502,8 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
   <h2 class="pgh">Denní zkouška</h2>
   <p class="pgs">Každý den 10 nových příkladů, pro všechny rodiče stejných. Každou třídu hrajete jednou denně.</p>
   <div class="pggr" id="pg-grades"></div>
-  <h2 class="pgh">Souboj s dítětem</h2>
-  <p class="pgs">Příklady z jeho ročníku – a porovnání s tím, jak rychle a přesně je počítá on.</p>
+  <h2 class="pgh">Překonej své dítě</h2>
+  <p class="pgs">Příklady, které právě počítá. Bod máte, když to dáte správně a aspoň tak rychle jako ono. S láskou, ale bez slitování.</p>
   <div class="pgkids" id="pg-kids"></div>
   <p class="pgmsg" id="pg-msg"></p>
 </section>
@@ -498,6 +531,7 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 .pggr button small{display:block;font:700 11px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-top:3px}
 .pggr button.done{background:linear-gradient(180deg,#2be38a33,#2be38a14);border-color:#2be38a}
 .pgkids{display:grid;gap:8px}
+.pgkrow{display:grid;grid-template-columns:1fr 48px;gap:6px}.pgkids .pged{min-height:56px;padding:0;text-align:center;font-size:20px;border-left:2px solid #0f0820}
 .pgkids button{min-height:56px;padding:8px 14px;text-align:left;font:400 20px Anton,Impact,sans-serif;letter-spacing:.02em;border-left:6px solid var(--k,#ffd23f)}
 .pgkids button small{display:block;font:600 13px Barlow,sans-serif;letter-spacing:0;color:#d9d1f2}
 .pgmsg{font:500 14px/1.4 Barlow,sans-serif;color:#ffd23f;min-height:1em}
@@ -624,7 +658,7 @@ function rebuild(k){
   Object.keys(sessions).forEach(id=>{if(sessions[id].kid===k)delete sessions[id]});Object.assign(sessions,map);
 }
 function load(k){
-  srvRows[k]=LS.get('pc_cache_'+k,[]);summary[k]=LS.get('pc_sum_'+k,null);configs[k]=LS.get('pc_cfg_'+k,null)||undefined;rebuild(k);
+  walLoad(k);srvRows[k]=LS.get('pc_cache_'+k,[]);summary[k]=LS.get('pc_sum_'+k,null);configs[k]=LS.get('pc_cfg_'+k,null)||undefined;rebuild(k);
   if(!hasGS()){dbState='off';storeLine();return}
   google.script.run.withSuccessHandler(res=>{
     if(!res)return;configs[k]=res.cfg||undefined;LS.set('pc_cfg_'+k,res.cfg||null);
@@ -804,9 +838,9 @@ function plan(n){const m=cfg(kid).mix,list=[];ORDER.forEach(t=>{for(let i=0;i<(+
   for(let i=0;i<out.length;i++){if(out[i]!=='mulseq')continue;const b=Math.floor(i/10)*10,cnt=out.slice(b,i).filter(t=>t==='mulseq').length;
     if(cnt>=2||out[i-1]==='mulseq')out[i]=others.length?others[R(0,others.length-1)]:'add'}
   return out}
-function startPlay(){free=false;queue=weakMix(plan(30));show('play');nextProblem()}
+function startPlay(id){free=false;if(id)LS.set(curMisKey(),{date:today(),id});queue=weakMix(planMis(curMisId(),30));show('play');nextProblem()}
 function nextProblem(){
-  let t=queue.shift();if(!t){queue=plan(30);t=queue.shift()}
+  let t=queue.shift();if(!t){queue=planMis(curMisId(),30);t=queue.shift()}
   let p;
   if(t&&t.redo){p=JSON.parse(JSON.stringify(t.redo));p.redo=1;if(t.weak){p.weak=1;p.redo=0}}
   else{const c=cfg(kid);const seen=todaySess().problems.map(p=>p.q);let g=0;do{p=gen(t,c);g++}while(seen.includes(qText(p))&&g<20)}
@@ -816,7 +850,7 @@ function nextProblem(){
 // příklad se vrátí za chvíli (napodruhé chybný nebo při zatčení)
 function requeue(){if(cur&&cur.src&&!cur.redo)queue.splice(Math.min(2,queue.length),0,{redo:cur.src})}
 function padMode(){document.body.classList.toggle('safe',!!cur&&cur.t==='mulseq');const ch=cur&&cur.choices;$('#pad').hidden=!!ch;const cp=$('#cpad');cp.hidden=!ch;if(ch)cp.innerHTML=ch.map(x=>`<button data-c="${esc(x)}">${esc(x)}</button>`).join('')}
-function hud(bump){if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell)w=Math.min(MAXW,w+Math.min(2,cur.miss));
+function hud(bump){if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell)w=Math.min(MAXW,w+Math.min(2,cur.miss));
   const el=$('#pstars');el.innerHTML=starsHTML(w);if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   $('#pcnt').textContent=cntTxt(m,cur&&!cur.rec?1:0)}
 function stones(){hud()}
@@ -937,9 +971,10 @@ function check(){
   const want=cur.answers[cur.si],v=cur.choices?typed:+typed;
   locked=true;
   if(String(v)===String(want)){beep(1);cur.fills[cur.si]=want;cur.si++;typed='';tries=0;
-    if(cur.si>=cur.answers.length){if(PG){pgAnswer(true);return}drawStage('ok');record(cur.miss===0);setTimeout(()=>celebrate(solved()),250)}
+    if(cur.si>=cur.answers.length){if(TZ){drawStage('ok');locked=true;setTimeout(()=>tzEnd(true),700);return}if(PG){pgAnswer(true);return}drawStage('ok');record(cur.miss===0);setTimeout(()=>celebrate(solved()),250)}
     else{drawStage();locked=false}
     return}
+  if(TZ){tzWrong();return}
   if(PG){beep(0);const eq0=$('#eq');if(eq0)eq0.classList.add('shake');pgAnswer(false,String(v));return}
   cur.given.push(v);tries++;cur.miss++;beep(0);bust();drawStage('no');const eq=$('#eq');if(eq){eq.classList.add('shake');requestAnimationFrame(()=>eq.querySelectorAll('.box.act').forEach(b=>b.classList.add('fade')))}
   const m=mission(todaySess().problems),reveal=()=>{while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}};
@@ -988,12 +1023,12 @@ function showDone(){
   $('#more').textContent='Další mise';
   const L=m.last||{n:0,errs:0};
   const tot=records(kid).mis,rk=rankOf(tot),seen=LS.get('pc_rank_'+kid,null);let up='';
-  if(seen!=null&&rk.i>seen){const av=AVS.filter((a,i)=>avNeed(i)===rk.i);up='<b class="rkup">NOVÁ HODNOST: '+esc(rk.name).toUpperCase()+'!</b>'+(av.length?'Odemkl jsi '+av.join(' ')+' – vyber si ho v profilu.<br>':'')}
+  if(seen!=null&&rk.i>seen){const av=AVS.filter((a,i)=>avNeed(i)===rk.i);up='<b class="rkup">NOVÁ HODNOST: '+esc(rk.name).toUpperCase()+'!</b>'}
   LS.set('pc_rank_'+kid,rk.i);
   set('mise','Mise splněna','MATEMATICKÁ POLICIE TĚ ZTRATILA!',0,up+'Dnes '+(m.done===1?'tvoje první mise':'už '+m.done+'. mise')+'. '+(rk.next?'Do hodnosti '+esc(rk.next.name)+' zbývá '+rk.left+'.':'Dáš další?'));
   $('#d-clean').textContent=L.errs?'0 HVĚZD – UJEL JSI':'0 HVĚZD – ČISTÝ ŠTÍT, ŽÁDNÁ CHYBA';
   $('#d-res').innerHTML='<i>ZVLÁDNUTO ZA</i><b id="d-n">'+L.n+'</b><span>'+(L.n<5?'PŘÍKLADY':'PŘÍKLADŮ')+'</span>';countUp($('#d-n'),L.n);
-  const st=streak(kid);$('#d-streak').textContent='SÉRIE: '+st+' '+(st===1?'DEN':st<5&&st>0?'DNY':'DNÍ')+' V ŘADĚ';partyDone('mise');snd('win')
+  const st=streak(kid);$('#d-streak').textContent='SÉRIE: '+st+' '+(st===1?'DEN':st<5&&st>0?'DNY':'DNÍ')+' V ŘADĚ';lootNew(!L.errs);partyDone('mise');snd('win')
 }
 // ---------- oslavy: konfety z děla, rozprsk, odpadávání hvězd ----------
 const reduceMo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1012,9 +1047,9 @@ function partyDone(kind){const el=$('#s-done');el.classList.remove('go');void el
   if(kind==='mise'||kind==='clean'){starsDrain($('#d-big'),10);setTimeout(()=>cannons(90),250);setTimeout(()=>burst(50,{x:50,y:16,spread:360,power:40}),450);setTimeout(()=>cannons(50),1500)}
   else if(kind==='ride'){setTimeout(()=>burst(36,{x:50,y:16,spread:360,power:34}),350)}}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=['#ff6a1f','#7a4dff','#16a058','#ffc21a','#2d8cff'];for(let i=0;i<40;i++){const e=document.createElement('i');e.className='conf';e.style.left=R(0,100)+'vw';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
-$('#more').onclick=()=>startPlay();
-$('#home2').onclick=()=>{show('home');renderHome()};
-$('#pback').onclick=()=>{if(PG){PG=null;cur=null;pgMenu();return}cur=null;show('home');renderHome()};
+$('#more').onclick=()=>{if(doneStage==='loot'){tzStart();return}openBoard()};
+$('#home2').onclick=()=>{if(doneStage==='loot'){bankedView('bank',bank(false));return}show('home');renderHome()};
+$('#pback').onclick=()=>{if(TZ){tzEnd(false);return}if(PG){PG=null;cur=null;pgMenu();return}cur=null;show('home');renderHome()};
 
 /* ---------- statistiky ---------- */
 const kidSess=k=>Object.values(sessions).filter(s=>s&&s.kid===k).sort((a,b)=>a.date<b.date?-1:1);
@@ -1027,6 +1062,7 @@ const allP=k=>kidSess(k).flatMap(s=>s.problems.map(p=>Object.assign({date:s.date
 const DN=['Ne','Po','Út','St','Čt','Pá','So'];
 
 function renderHome(){
+  {const pl=LS.get('pc_loot_'+kid,null);if(pl&&doneStage!=='loot'){LOOT=pl;bank(false)}}
   const c=cfg(kid),s=todaySess(),m=mission(s.problems),kd=kidDays(kid),dm={};kd.forEach(d=>dm[d.date]=d);
   document.documentElement.style.setProperty('--acc',c.color);
   $('#s-home').classList.toggle('after',m.done>0);
@@ -1041,22 +1077,22 @@ function renderHome(){
   const td=today();
   $('#week').innerHTML=daysBack(7).map(d=>{const k=dstr(d),mm=dm[k],cls=mm&&mm.clean?'full':mm&&mm.n?'part':k===td?'today':'';
     return `<div class="${cls}${k===td?' td':''}"><span>${mm&&mm.clean?'<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0f0820" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':mm&&mm.n?mm.n:''}</span>${DN[d.getDay()]}</div>`}).join('');
-  $('#go').textContent=m.cell?'Utéct z cely':m.n===0?(m.done?'Další mise':'Začít misi'):'Pokračovat v misi';
+  $('#go').textContent=m.cell?'Utéct z cely':m.n===0?'Vybrat misi':'Pokračovat v misi';walPaint();
   storeLine();
 }
-$('#go').onclick=()=>startPlay();
+$('#go').onclick=()=>{const m=mission(todaySess().problems);if(m.cell||m.n>0)startPlay();else openBoard()};
 $('#who').onclick=()=>{show('pick')};$('#who2').onclick=()=>{show('pick')};
 // ---------- profil hráče: jméno, třída, smazání ----------
 let pfGrade=2;
 const pfGradeSet=g=>{pfGrade=g;document.querySelectorAll('#pf-grade button').forEach(x=>x.classList.toggle('on',+x.dataset.g===g));$('#pf-gnote').hidden=g===(base(kid).grade||2)};
 const AVS=['🏎️','🚗','🦊','🐯','🏍️','🚓','🛻','🚤','🚁','✈️','🦖','👾','🛸','🐉','🦄','👑'],COLS=['#ff8a3d','#19e3ff','#ffd23f','#2ee6a6','#b388ff','#ff6b6b','#4dabff','#ff9ad5','#9cff57'];
 let pfAv='',pfCol='';
-function pfPaint(){const rmis=records(kid).mis,rk=rankOf(rmis).i;$('#pf-rank').innerHTML=rankHTML(rmis);$('#pf-av').innerHTML=AVS.map((a,i)=>{const need=avNeed(i),lock=need>rk&&a!==pfAv;return `<button type="button" data-a="${a}" class="${a===pfAv?'on':''}${lock?' lock':''}" ${lock?'disabled':''} aria-label="${lock?'Zamčeno do hodnosti '+RANKS[need].name:'Auto '+a}" title="${lock?'Od hodnosti '+RANKS[need].name:''}" style="--pk:${pfCol}">${lock?'<i>🔒</i>':''}${a}</button>`}).join('');
+function pfPaint(){const rmis=records(kid).mis;$('#pf-rank').innerHTML=rankHTML(rmis);$('#pf-av').innerHTML=AVS.map((a,i)=>{const lock=!avOwned(i)&&a!==pfAv;return `<button type="button" data-a="${a}" data-i="${i}" class="${a===pfAv?'on':''}${lock?' lock':''}${i===pfWant?' want':''}" aria-label="${lock?'Auto '+a+' – koupit za '+money(AVP[i]):'Auto '+a}" style="--pk:${pfCol}">${lock?'<i>'+money(AVP[i])+'</i>':''}${a}</button>`}).join('');pfBuyPaint();
   $('#pf-col').innerHTML=COLS.map(c=>`<button type="button" data-c="${c}" class="${c===pfCol?'on':''}" style="--c:${c}" aria-label="Barva ${c}"></button>`).join('')}
-$('#pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfAv=b.dataset.a===pfAv?'':b.dataset.a;pfPaint()});
+$('#pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lock')){pfWant=+b.dataset.i;pfPaint();return}pfWant=-1;pfAv=b.dataset.a===pfAv?'':b.dataset.a;pfPaint()});
 $('#pf-col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfCol=b.dataset.c;document.documentElement.style.setProperty('--acc',pfCol);pfPaint()});
 $('#pf-snd').addEventListener('change',e=>{LS.set('pc_sound',e.target.checked?1:0);if(e.target.checked)snd('ok')});
-function openProfile(){const b=base(kid);$('#pf-name').value=b.name;pfGradeSet(b.grade||2);pfAv=b.avatar||'';pfCol=b.color;pfPaint();$('#pf-snd').checked=soundOn();$('#pf-msg').textContent='';$('#pf-dconf').hidden=true;$('#pf-del').hidden=false;$('#pf-save').disabled=false;show('profile')}
+function openProfile(){pfWant=-1;const b=base(kid);$('#pf-name').value=b.name;pfGradeSet(b.grade||2);pfAv=b.avatar||'';pfCol=b.color;pfPaint();$('#pf-snd').checked=soundOn();$('#pf-msg').textContent='';$('#pf-dconf').hidden=true;$('#pf-del').hidden=false;$('#pf-save').disabled=false;show('profile')}
 $('#prof-open').onclick=openProfile;
 $('#pf-back').onclick=()=>{show('home');renderHome()};
 $('#pf-grade').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pfGradeSet(+b.dataset.g)});
@@ -1082,7 +1118,7 @@ $('#pf-del2').onclick=()=>{const msg=$('#pf-msg');if(!hasGS()){msg.textContent='
 // pravidla: tlačítko na úvodní obrazovce, poprvé se u každého hráče ukážou samy
 const openRules=()=>{$('#rules').hidden=false;$('#rules-close').focus()};
 $('#rules-open').onclick=openRules;
-$('#rules-close').onclick=()=>{$('#rules').hidden=true;if(kid)LS.set('pc_rules2_'+kid,1)};
+$('#rules-close').onclick=()=>{$('#rules').hidden=true;if(kid)LS.set('pc_rules3_'+kid,1)};
 $('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rules-close').click()});
 // ---------- hodnosti: dlouhodobý cíl podle počtu splněných misí (názvy v jednom poli – jdou snadno přejmenovat) ----------
 const RANKS=[{n:0,name:'Nováček'},{n:3,name:'Učeň'},{n:8,name:'Šikula'},{n:15,name:'Profík'},{n:25,name:'Eso'},{n:40,name:'Mistr'},{n:60,name:'Legenda'},{n:100,name:'Nesmrtelný'}];
@@ -1128,7 +1164,7 @@ function renderKids(){moveHint();
   const list=players.filter(p=>!p.deleted).map(p=>p.id).filter(known).map(id=>{const b=base(id);return{id,name:b.name,color:b.color,av:b.avatar||'',g:(b.grade||2)+'. třída',d:kidDetail(id)}});
   $('#kids').innerHTML=list.map(p=>`<button class="kid" data-kid="${esc(p.id)}" style="--k:${/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#ff2e88'}"><span class="av${p.av?' emo':''}">${esc(p.av||(p.name||'?').charAt(0).toUpperCase())}</span><span class="kt"><i>${esc(p.g)}</i><b>${esc(p.name)}</b><small>${esc(p.d)}</small></span><svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#ffffffb3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 }
-$('#kids').addEventListener('click',e=>{const b=e.target.closest('.kid');if(!b)return;kid=b.dataset.kid;LS.set('pc_kid',kid);load(kid);show('home');renderHome();if(!LS.get('pc_rules2_'+kid,0))openRules()});
+$('#kids').addEventListener('click',e=>{const b=e.target.closest('.kid');if(!b)return;kid=b.dataset.kid;LS.set('pc_kid',kid);load(kid);show('home');renderHome();if(!LS.get('pc_rules3_'+kid,0))openRules()});
 function loadPlayers(){if(!hasGS()||!FAM_T)return;google.script.run.withFailureHandler(e=>{if(String(e&&e.message||e).includes('Neplatn')){LS.set('pc_fam',null);FAM_T=null;show('start')}}).withSuccessHandler(ps=>{if(!Array.isArray(ps))return;players=ps;LS.set('pc_players',ps);if(screen==='pick')renderKids();if((screen==='home'||screen==='profile')&&kid&&!known(kid)){kid=null;LS.set('pc_kid',null);show('pick')}else if(screen==='home')renderHome()}).getPlayers(FAM_T)}
 let npGrade=2;
 $('#addp').onclick=()=>{$('#newp').hidden=false;$('#addp').hidden=true;$('#np-msg').textContent='';setTimeout(()=>$('#np-name').focus(),50)};
@@ -1166,12 +1202,88 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
 /* ---------- obrazovky ---------- */
 function show(n){screen=n;if(n==='pick'){renderKids();const fn=LS.get('pc_famname','');$('#famnote').textContent=(fn?'Rodina '+fn+'. ':'')+'Další dítě přidá rodič ve svém přehledu.'}document.body.classList.toggle('playing',n==='play');if(n!=='play'){const y=$('#yay');if(y)y.hidden=true}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));if(n!=='play')scrollTo(0,0)}
 function refresh(){if(screen==='home')renderHome()}
+// ---------- nástěnka misí: každá mise má zaměření (4 ze 6 příkladů) a výplatu ----------
+const MIX_M={id:'mix',ic:'🎲',n:'Myšmaš',d:'Od všeho trochu',f:[],pay:100};
+const MIS={
+  1:[MIX_M,{id:'add20',ic:'➕',n:'Sčítačka',d:'Sčítání do 20',f:['add20'],pay:110},{id:'sub20',ic:'➖',n:'Odčítačka',d:'Odčítání do 20',f:['sub20'],pay:110},{id:'cmp',ic:'⚖️',n:'Kdo s koho',d:'Porovnávání čísel',f:['cmp'],pay:110},{id:'seq',ic:'👣',n:'Stopování',d:'Číselné řady',f:['seq'],pay:120}],
+  2:[MIX_M,{id:'x10',ic:'🚧',n:'Přes desítku',d:'Sčítání a odčítání přes desítku',f:['addx','subx'],pay:130},{id:'miss',ic:'🕵️',n:'Záhadná čísla',d:'Rovnice – které číslo chybí',f:['missing'],pay:130},{id:'mul25',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka 2, 3, 4, 5, 10',f:['mul25'],pay:130},{id:'dbl',ic:'👯',n:'Dvojníci',d:'Dvojnásobek a polovina',f:['dbl'],pay:120},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:150},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:140}],
+  3:[MIX_M,{id:'lat',ic:'💎',n:'Indická loupež',d:'Indické násobení',f:['lattice'],pay:200},{id:'mul3',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a rovnice s násobením',f:['mul','missmul'],pay:140},{id:'div',ic:'💰',n:'Dělení kořisti',d:'Dělení, i se zbytkem',f:['div','divr'],pay:150},{id:'mul1d',ic:'🧠',n:'Násobení zpaměti',d:'Dvojciferné × jednociferné',f:['mul1d'],pay:160},{id:'ord',ic:'🚦',n:'Přednost v jízdě',d:'Násobení má přednost',f:['order'],pay:150},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:150},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:140},{id:'big3',ic:'🏙️',n:'Velké město',d:'Do 1000 a zaokrouhlování',f:['add1000','round10'],pay:140}],
+  4:[MIX_M,{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:180},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:180},{id:'frac4',ic:'🍕',n:'Pizza gang',d:'Zlomky',f:['fracof','fracpic'],pay:170},{id:'r100',ic:'🎯',n:'Odhadce',d:'Zaokrouhlování na stovky',f:['round100'],pay:130},{id:'mul4',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a dělení',f:['mul','div'],pay:130}],
+  5:[MIX_M,{id:'frac5',ic:'🍕',n:'Pizza gang',d:'Sčítání zlomků',f:['fracadd','fracpic'],pay:180},{id:'big5',ic:'🏙️',n:'Velké město',d:'Do 10 000',f:['add10000'],pay:160},{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:180},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:180}]};
+const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>M.id==='mix'||!sel||sel.includes(M.id))}
+function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
+const money=n=>'$'+Math.round(n).toLocaleString('cs-CZ');
+
+// ---------- mise, lup a trezor ----------
+const curMisKey=()=>'pc_cm_'+kid;
+function curMisId(){const o=LS.get(curMisKey(),null);return o&&o.date===today()?o.id:'mix'}
+function misById(id){const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)||MIX_M}
+function mdGet(){const o=LS.get('pc_md_'+kid,null);return o&&o.date===today()?o:{date:today(),c:{}}}
+function payOf(M,clean,daily,cnt){let p=M.pay+(clean?50:0);if(daily)p*=2;if(cnt>=2)p=Math.round(p/20)*10;return p}
+function deckOf(mix,skip){const L=[];ORDER.forEach(t=>{if(t==='mulseq'||(skip&&skip.includes(t)))return;for(let i=0;i<(+mix[t]||0);i++)L.push(t)});for(let i=L.length-1;i>0;i--){const j=R(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}
+function planMis(id,n){const c=cfg(kid),M=misById(id),out=[];
+  if(!M.f.length){let d=[];for(let i=0;i<n;i++){if(!d.length)d=deckOf(c.mix);out.push(d.shift()||'add')}return out}
+  let d=[];for(let i=0;i<n;i++){if(i%3===2){if(!d.length)d=deckOf(c.mix,M.f);if(d.length){out.push(d.shift());continue}}out.push(M.f[R(0,M.f.length-1)])}return out}
+// peněženka: lokálně + server (list „lup“)
+const WALK=k=>'pc_wal_'+k;
+let wPend=LS.get('pc_wpend',[]),wBusy=false;
+function wal(k){return LS.get(WALK(k||kid),{bal:0,today:0,owned:[],ids:[]})}
+function walBal(k){k=k||kid;const w=wal(k),ids=w.ids||[];return w.bal+wPend.filter(e=>e.kid===k&&!ids.includes(e.id)).reduce((a,e)=>a+e.castka,0)}
+function walPaint(){const t=money(walBal());['#h-wal','#b-wal'].forEach(s=>{const e=$(s);if(e)e.textContent=t})}
+function walSet(k,w){if(w&&typeof w.bal==='number'){LS.set(WALK(k),w);const ids=w.ids||[];wPend=wPend.filter(e=>!(e.kid===k&&ids.includes(e.id)));LS.set('pc_wpend',wPend)}walPaint()}
+function walLoad(k){if(!hasGS()||!FAM_T)return;google.script.run.withSuccessHandler(w=>{walSet(k,w);walFlush()}).withFailureHandler(()=>{}).getWallet(k,FAM_T)}
+function walFlush(){if(!hasGS()||!FAM_T||wBusy||!wPend.length)return;const k=wPend[0].kid,b=wPend.filter(e=>e.kid===k).slice(0,20);wBusy=true;
+  google.script.run.withSuccessHandler(w=>{wBusy=false;walSet(k,w);if(wPend.some(e=>!(w.ids||[]).includes(e.id)))setTimeout(walFlush,5000)}).withFailureHandler(()=>{wBusy=false;setTimeout(walFlush,15000)}).walletAdd(k,FAM_T,JSON.stringify(b))}
+function walEarn(list){list.forEach(e=>wPend.push(Object.assign({kid},e)));LS.set('pc_wpend',wPend);walPaint();walFlush()}
+addEventListener('online',walFlush);
+// nástěnka
+function openBoard(){const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
+  $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,false,isD,cnt);
+    return `<button type="button" class="mcard${isD?' dly':''}" data-m="${M.id}">${isD?'<span class="mtag">MISE DNE ×2</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${cnt?'<i>✓ '+cnt+'× dnes'+(cnt>=2?' · teď za půlku':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>+$50 bez chyby</small></span></button>`}).join('')}
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(b)startPlay(b.dataset.m)});
+$('#bback').onclick=()=>{show('home');renderHome()};
+// lup po misi → trezor nebo rovnou do sejfu
+let LOOT=null,doneStage='',TZ=null;
+function lootNew(clean){const M=misById(curMisId()),c=cfg(kid),md=mdGet(),cnt=md.c[M.id]||0,isD=misDaily(c.grade,c)===M.id;
+  const amt=payOf(M,clean,isD,cnt);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);
+  LOOT={id:'L'+kid.slice(0,10)+Date.now().toString(36),mis:M.id,n:M.n,amt,clean,isD,date:today()};LS.set('pc_loot_'+kid,LOOT);lootPaint()}
+function lootPaint(){if(!LOOT)return;doneStage='loot';
+  $('#d-loot').innerHTML=`<div class="lootc"><i>LUP Z MISE ${esc(LOOT.n.toUpperCase())}</i><b>${money(LOOT.amt)}</b><small>${LOOT.isD?'Mise dne ×2':''}${LOOT.isD&&LOOT.clean?' · ':''}${LOOT.clean?'+$50 za jízdu bez chyby':''}</small></div><p class="lootq">Ulož lup do trezoru! Když ho otevřeš, přidáme <b>+50 %</b>. Když ne, lup ti zůstane i tak.</p>`;
+  $('#more').textContent='🔐 Otevřít trezor';$('#home2').textContent='Odnést lup bez bonusu'}
+function bank(ok){if(!LOOT)return 0;const b=ok?Math.round(LOOT.amt/2):0,L=[{id:LOOT.id,druh:'mise',mise:LOOT.mis,castka:LOOT.amt,date:LOOT.date}];if(b)L.push({id:LOOT.id+'t',druh:'trezor',mise:LOOT.mis,castka:b,date:LOOT.date});
+  walEarn(L);const tot=LOOT.amt+b;LOOT=null;LS.set('pc_loot_'+kid,null);return tot}
+function bankedView(kind,tot){show('done');const el=$('#s-done');el.className='scr done on k-mise banked';doneStage='banked';
+  $('#d-title').textContent=kind==='tz'?'Trezor otevřen!':kind==='fail'?'Trezor odolal':'Lup je v bezpečí';
+  $('#d-sub').textContent=kind==='tz'?'BONUS +50 % JE TVŮJ':kind==='fail'?'LUP TI ZŮSTAL – BONUS PŘÍŠTĚ':'ODNESENO DO SEJFU';
+  $('#d-big').innerHTML='';$('#d-clean').textContent='';$('#d-res').innerHTML='';$('#d-streak').textContent='';$('#d-msg').innerHTML='Za lup si v profilu kupuješ nová auta.';
+  $('#d-loot').innerHTML=`<div class="lootc"><i>DO SEJFU</i><b>+${money(tot)}</b><small>V sejfu máš ${money(walBal())}</small></div>`;
+  $('#more').textContent='Další mise';$('#home2').textContent='Domů';partyDone('mise');if(kind!=='fail'){snd('win');burst(50,{x:50,y:30,spread:360,power:40})}}
+function tzStart(){const c=cfg(kid);TZ={miss:0,bonus:Math.round((LOOT?LOOT.amt:0)/2)};show('play');
+  const p=gen('mulseq',{grade:c.grade,max:Math.max(20,Math.min(100,c.max||100))});cur=p;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
+  $('#ptype').textContent='FINÁLE';$('#pcta').textContent='Otevři trezor a ulož lup!';setPrompt('Zadej chybějící čísla z řady. Máš dva pokusy.','');padMode();drawStage();tzHud()}
+function tzHud(){$('#pcnt').textContent='TREZOR · BONUS +'+money(TZ?TZ.bonus:0);$('#pstars').innerHTML=''}
+function tzWrong(){beep(0);TZ.miss++;typed='';const eq=$('#eq');if(eq)eq.classList.add('shake');
+  if(TZ.miss<2){drawStage('no');setTimeout(()=>{if(!TZ)return;drawStage();locked=false;setPrompt('Vedle! Ještě jeden pokus.','pgfb')},500);locked=true;return}
+  while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}locked=true;drawStage();setPrompt('Trezor odolal. Kód byl: <b>'+esc(cur.answers.join(', '))+'</b>','pgfb');setTimeout(()=>tzEnd(false),2200)}
+function tzEnd(ok){TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t)}
+// avatary za lup
+const AVP=[0,0,0,0,150,200,250,300,400,500,650,800,1000,1300,1600,2000];
+const avOwned=i=>AVP[i]===0||(wal().owned||[]).includes('av'+i)||AVS[i]===(base(kid)||{}).avatar;
+let pfWant=-1;
+function pfBuyPaint(){const el=$('#pf-buy');if(!el)return;if(pfWant<0){el.innerHTML='';return}const p=AVP[pfWant],have=walBal(),a=AVS[pfWant];
+  el.innerHTML=have>=p?`<div class="buyc"><span>Koupit ${a} za <b>${money(p)}</b>? V sejfu máš ${money(have)}.</span><button type="button" class="btn" id="pf-buyb">Koupit</button></div>`:`<div class="buyc"><span>${a} stojí <b>${money(p)}</b>. Chybí ti ${money(p-have)} – splň další mise.</span></div>`}
+document.addEventListener('click',e=>{if(e.target.id!=='pf-buyb')return;const i=pfWant,b=e.target;if(i<0)return;if(!hasGS()){b.textContent='Jen s internetem';return}if(wPend.some(x=>x.kid===kid)){walFlush();$('#pf-msg').textContent='Ještě ukládám lup do sejfu – zkus to za chvilku.';return}b.disabled=true;b.textContent='Kupuju…';
+  google.script.run.withSuccessHandler(w=>{walSet(kid,w);pfAv=AVS[i];pfWant=-1;pfPaint();$('#pf-msg').textContent='Koupeno! Ulož profil, ať ho máš i na kartě.'}).withFailureHandler(er=>{b.disabled=false;b.textContent='Koupit';$('#pf-msg').textContent=String(er&&er.message||'Nákup se nepovedl.')}).walletBuy(kid,FAM_T,'av'+i,AVP[i])});
+
 /* ---------- hra pro rodiče: denní zkouška a souboj s dítětem ---------- */
 const PG_SETS={1:['add20','sub20','cmp','seq'],2:['addx','subx','missing','mul25','sipky','pavucina','pyramida','mulseq'],3:['mul','div','missmul','mul1d','order','sipky','pavucina','pyramida','divr','round10'],4:['mulbig','div1d','round100','fracof','fracpic','add1000','order'],5:['add10000','mulbig','div1d','fracadd','fracpic','fracof','round100']};
 const PG_MAX={1:20,2:100,3:100,4:1000,5:10000},PG_N=10;
 const ZNAMKA=['','výborně','chvalitebně','dobře','dostatečně','nedostatečně'];
 let PG=null;
 const pgTok=()=>LS.get('pg_tok',null);
+function acc(n){n=String(n||'').trim();const o=LS.get('pg_acc',{});if(o[n])return o[n];const l=n.slice(-1).toLowerCase();
+  if(/[yi]/.test(l))return n+'ho';if(l==='a')return n.slice(0,-1)+'u';if(/[eěouí]/.test(l))return n;if(/ek$/i.test(n))return n.slice(0,-2)+'ka';if(/[šžčřcjďťň]/.test(l))return n+'e';return n+'a'}
 function pgMe(){let m=LS.get('pg_me',null);if(!m||!m.id){m={id:'p'+Date.now().toString(36)+R(1000,9999),nick:''};LS.set('pg_me',m)}return m}
 function seeded(seed){let a=seed>>>0;return function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -1185,12 +1297,12 @@ function pgMenu(){show('pg');const me=pgMe();$('#pg-nick').value=me.nick||'';
   $('#pg-msg').textContent=pgTok()?'':'Hru otevřete z přehledu rodiny – tlačítkem „Vyzkoušej se“.';
   $('#pg-grades').innerHTML=[1,2,3,4,5].map(g=>{const d=LS.get(pgDoneKey(g),null);return `<button type="button" data-g="${g}" class="${d?'done':''}">${g}.<small>${d?d.ok+'/'+PG_N+' ✓':'třída'}</small></button>`}).join('');
   const ks=LS.get('pg_kids',[]).filter(k=>k&&Object.keys(k.types||{}).length);
-  $('#pg-kids').innerHTML=ks.length?ks.map((k,i)=>`<button type="button" data-k="${i}" style="--k:${esc(k.color||'#ffd23f')}">Ty vs. ${esc(k.name)}<small>${esc(k.grade)}. třída · ${Object.keys(k.types).length} typů příkladů</small></button>`).join(''):'<p class="pgs">Až děti něco spočítají, můžete je tu vyzvat.</p>'}
+  $('#pg-kids').innerHTML=ks.length?ks.map((k,i)=>`<div class="pgkrow"><button type="button" data-k="${i}" style="--k:${esc(k.color||'#ffd23f')}">Překonej ${esc(acc(k.name))}<small>${esc(k.grade)}. třída · ${Object.keys(k.types).length} ${Object.keys(k.types).length<5?'typy':'typů'} příkladů</small></button><button type="button" class="pged" data-ed="${esc(k.name)}" aria-label="Upravit oslovení">✎</button></div>`).join(''):'<p class="pgs">Až děti něco spočítají, můžete je tu vyzvat.</p>'}
 function pgNickOk(){const v=$('#pg-nick').value.trim().slice(0,20);if(!v){$('#pg-msg').textContent='Nejdřív si vyberte přezdívku do žebříčku.';$('#pg-nick').focus();return false}const me=pgMe();me.nick=v;LS.set('pg_me',me);return true}
 $('#pg-grades').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;
   if(LS.get(pgDoneKey(g),null)){pgShowBoard(g);return}if(!pgTok()){$('#pg-msg').textContent='Hru otevřete z přehledu rodiny.';return}if(!pgNickOk())return;
   pgStart({mode:'daily',grade:g,list:pgList(PG_SETS[g],g,seeded(hashStr('gma-'+today()+'-'+g)))})});
-$('#pg-kids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=LS.get('pg_kids',[])[+b.dataset.k];if(!k)return;if(!pgNickOk())return;
+$('#pg-kids').addEventListener('click',e=>{const ed=e.target.closest('.pged');if(ed){const n=ed.dataset.ed,v=prompt('Jak dítě oslovit? Doplňte: „Překonej …“',acc(n));if(v&&v.trim()){const m=LS.get('pg_acc',{});m[n]=v.trim().slice(0,20);LS.set('pg_acc',m);pgMenu()}return}const b=e.target.closest('button[data-k]');if(!b)return;const k=LS.get('pg_kids',[])[+b.dataset.k];if(!k)return;if(!pgNickOk())return;
   const ts=Object.keys(k.types).filter(t=>SKILLS[t]&&t!=='lattice');if(!ts.length)return;const g=Math.max(1,Math.min(5,+k.grade||2));
   pgStart({mode:'duel',grade:g,kid:k,list:pgList(ts,g)})});
 $('#pg-nick').addEventListener('change',()=>{const me=pgMe();me.nick=$('#pg-nick').value.trim().slice(0,20);LS.set('pg_me',me)});
@@ -1212,8 +1324,8 @@ function pgEnd(){const P=PG;PG=null;cur=null;const ok=P.res.filter(r=>r.ok).leng
     $('#pgd-detail').innerHTML=pgMist(P.res);pgSubmit({mode:'daily',grade:P.grade,ok,n:PG_N,ms})}
   else{const k=P.kid;let me=0,kd=0;const rows=P.res.map(r=>{const s=k.types[r.t]||{},win=r.ok&&(!s.ms||r.ms<=s.ms);win?me++:kd++;
       return `<tr><td>${esc(TL[r.t]||r.t)}<br><small class="mute">${esc(r.q)}</small></td><td class="r ${win?'w':'l'}">${r.ok?'✓':'✗'} ${fmtS(r.ms)}</td><td class="r">${s.ms?fmtS(s.ms):'–'}${s.pct!=null?'<br><small class="mute">'+s.pct+' % napoprvé</small>':''}</td></tr>`}).join('');
-    $('#pgd-top').textContent='Souboj · '+k.grade+'. třída';$('#pgd-big').innerHTML=me+' : '+kd+'<small>vy : '+esc(k.name)+'</small>';
-    $('#pgd-verd').textContent=me>kd?'Vyhráváte!':me<kd?'Tentokrát vyhrává '+k.name:'Remíza';
+    $('#pgd-top').textContent='Překonej '+acc(k.name)+' · '+k.grade+'. třída';$('#pgd-big').innerHTML=me+' : '+kd+'<small>vy : '+esc(k.name)+'</small>';
+    $('#pgd-verd').textContent=me>kd?'Překonali jste '+acc(k.name)+'! Ale bude chtít odvetu.':me<kd?k.name+' vede. Zítra máte další šanci.':'Plichta. Jste prostě sehraný tým.';
     $('#pgd-detail').innerHTML='<p class="pgbs">Bod získáte, když příklad spočítáte správně a aspoň tak rychle, jak ho '+esc(k.name)+' obvykle počítá.</p><table class="pgtab"><tr><td class="mute">Příklad</td><td class="r mute">Vy</td><td class="r mute">'+esc(k.name)+'</td></tr>'+rows+'</table>';
     pgSubmit({mode:'duel',grade:P.grade,ok,n:P.res.length,ms})}}
 function pgMist(res){const bad=res.filter(r=>!r.ok);if(!bad.length)return '<p class="pgbs" style="text-align:center">Bez jediné chyby.</p>';
