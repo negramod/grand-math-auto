@@ -111,6 +111,11 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 .cnt{width:3.2em;min-height:36px;margin-left:6px;border-radius:10px;border:1px solid var(--edge);background:#0004;color:var(--ink);font:600 15px Fredoka;text-align:center}.cnt:disabled{opacity:.35}.cnt.wide{width:5em;margin:0}
 @media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trow{grid-template-columns:7em 1fr 2.8em 3em;font-size:13px}}
 </style>
+<style>
+.pgcta{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px 18px;border-radius:14px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#ff2e8840,#ffc94a30);border:1px solid #ffd23f80}
+.pgcta .ic{font-size:34px;line-height:1}.pgcta b{display:block;font:400 22px Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#ffd23f}.pgcta span{display:block;font:500 14px/1.35 Barlow,system-ui,sans-serif;color:#efe8ff}.pgcta .go{margin-left:auto;font:400 26px Anton,Impact,sans-serif;color:#ffd23f}
+</style>
+<a class="pgcta" id="pgcta" href="index.html?hra=1" hidden><span class="ic" aria-hidden="true">🎯</span><span><b>Vyzkoušej se</b><span>Zvládli byste jejich třídu? Denní zkouška s žebříčkem rodičů a souboj s dětmi.</span></span><span class="go" aria-hidden="true">›</span></a>
 <section class="card ai" id="ai" hidden>
   <h2>Shrnutí od AI <i id="ai-when"></i></h2>
   <div class="aitext" id="ai-text">Až se načtou výsledky, napíšu, jak dětem počítání jde.</div>
@@ -309,6 +314,11 @@ function aiData(){
       podle_typu:byType,zjisteni:insights(all).map(x=>x.replace(/<[^>]+>/g,'')),
       posledni_chyby:all.filter(p=>!p.ok).slice(-12).map(p=>p.q+' správně '+p.ans+(p.given?' (napsal '+p.given+')':''))}});
 }
+function pgKids(){const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
+  return Object.keys(KIDS).map(k=>{const all=rows.filter(p=>p.kid===k&&p.t!=='lattice'&&p.ms>0),ty={};
+    ORDER.forEach(t=>{const a=all.filter(p=>p.t===t);if(a.length<3)return;const okA=a.filter(p=>p.ok);ty[t]={pct:acc(a),ms:Math.min(120000,med((okA.length?okA:a).map(p=>p.ms)))}});
+    return{name:KIDS[k].name,grade:KIDS[k].grade||2,color:KIDS[k].color||'#ffd23f',types:ty}}).filter(k=>Object.keys(k.types).length)}
+$('#pgcta').onclick=()=>{try{localStorage.setItem('pg_tok',JSON.stringify(T));localStorage.setItem('pg_kids',JSON.stringify(pgKids()))}catch(e){}};
 function aik(){return 'pc_ai2_'+String(T||'').slice(0,8)}
 async function runAI(force){
   if(aiBusy||!loaded)return;
@@ -336,7 +346,7 @@ async function loadFam(){
   try{const d=await run('getFamilyData',T);
     $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
     setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
-    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
