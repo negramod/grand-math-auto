@@ -851,7 +851,7 @@ function nextProblem(){
 // příklad se vrátí za chvíli (napodruhé chybný nebo při zatčení)
 function requeue(){if(cur&&cur.src&&!cur.redo)queue.splice(Math.min(2,queue.length),0,{redo:cur.src})}
 function padMode(){document.body.classList.toggle('safe',!!cur&&cur.t==='mulseq');const ch=cur&&cur.choices;$('#pad').hidden=!!ch;const cp=$('#cpad');cp.hidden=!ch;if(ch)cp.innerHTML=ch.map(x=>`<button data-c="${esc(x)}">${esc(x)}</button>`).join('')}
-function hud(bump){if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell)w=Math.min(MAXW,w+Math.min(2,cur.miss));
+function hud(bump){if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell)w=Math.min(MAXW,w+Math.min(2,cur.miss));if(cur&&cur.rec&&cur.prev&&m.done>cur.prev.done)w=0;
   const el=$('#pstars');el.innerHTML=starsHTML(w);if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   $('#pcnt').textContent=cntTxt(m,cur&&!cur.rec?1:0)}
 function stones(){hud()}
