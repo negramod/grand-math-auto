@@ -1434,8 +1434,8 @@ document.addEventListener('click',e=>{if(e.target.id!=='pf-buyb')return;const i=
 
 
 /* ---------- autosalon a garáž ---------- */
-const VEH=[{id:'car1',n:'Prťous',en:'Mini Hatch',p:40},{id:'car2',n:'Kabrio',en:'Convertible',p:120},{id:'car3',n:'Sporťák',en:'Sports Car',p:250},{id:'car4',n:'Monster truck',en:'Monster Truck',p:450},{id:'car5',n:'Kamion',en:'Big Rig',p:700},
- {id:'car6',n:'Speedboat',en:'Speedboat',p:1100},{id:'car7',n:'Vrtulník',en:'Helicopter',p:1700},{id:'car8',n:'Letadlo',en:'Airplane',p:2600},{id:'car9',n:'Jumbo jet',en:'Jumbo Jet',p:4000},{id:'car10',n:'Jachta',en:'Superyacht',p:6000}];
+const VEH=[{id:'car1',n:'Prťous',en:'Mini Hatch',p:40},{id:'car2',n:'Kabrio',en:'Convertible',p:120},{id:'car3',n:'Sporťák',en:'Sports Car',p:250},{id:'car4',n:'Monster truck',en:'Monster Truck',p:450},{id:'car5',n:'Kamion',en:'Big Rig',p:700},{id:'car11',n:'Lokomotiva',en:'Diesel Locomotive',p:900},
+ {id:'car6',n:'Speedboat',en:'Speedboat',p:1100},{id:'car7',n:'Vrtulník',en:'Helicopter',p:1700},{id:'car8',n:'Letadlo',en:'Airplane',p:2600},{id:'car12',n:'Vzducholoď',en:'Airship',p:3200},{id:'car9',n:'Jumbo jet',en:'Jumbo Jet',p:4000},{id:'car10',n:'Jachta',en:'Superyacht',p:6000}];
 const vName=v=>tl(v.n,v.en),vImg=v=>'img/v/v'+v.id.slice(3)+'.jpg';
 const vOwned=id=>(wal().owned||[]).includes(id);
 let vWant='';
