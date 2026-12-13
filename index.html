@@ -1444,19 +1444,27 @@ function shopPaint(){const have=walBal();$('#s-wal').textContent=money(have);
   $('#vlist').innerHTML=VEH.map((v,i)=>{const own=vOwned(v.id),can=!own&&have>=v.p,want=vWant===v.id;
    return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}</div>
     <div class="vt"><b>${esc(vName(v))}</b><span class="vp">${money(v.p)}</span></div>
-    ${own?'':want?`<div class="vbuy"><button type="button" class="btn" data-buy="${v.id}">${tl('Koupit za','Buy for')} ${money(v.p)}</button><button type="button" class="btn ghost" data-cancel="1">${tl('Zpět','Back')}</button></div>`:
-      can?`<button type="button" class="btn vb" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:`<div class="vneed">${tl('Chybí ti','You need')} <b>${money(v.p-have)}</b>${i===firstLocked?'':''}</div>`}</div>`}).join('')}
+    ${own?'':can?`<button type="button" class="btn vb" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:`<div class="vneed">${tl('Chybí ti','You need')} <b>${money(v.p-have)}</b>${i===firstLocked?'':''}</div>`}</div>`}).join('')}
 function openShop(){vWant='';$('#s-msg').textContent='';show('shop');shopPaint();walLoad(kid);ev('autosalon')}
 $('#shop-open').onclick=openShop;$('#sback').onclick=()=>{show('home');renderHome()};
-$('#vlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.pick){vWant=t.dataset.pick;shopPaint();const c=document.querySelector('.vcard.want');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
-  if(t.dataset.cancel){vWant='';shopPaint();return}
+function vConfirm(id){const v=VEH.find(x=>x.id===id);if(!v)return;const have=walBal();vWant=id;
+  const d=document.createElement('div');d.className='vsheet';d.id='vsheet';
+  d.innerHTML=`<div class="vsin" role="dialog" aria-modal="true"><img src="${vImg(v)}" alt=""><b class="vsn">${esc(vName(v))}</b>
+   <div class="vsrow"><span>${tl('Cena','Price')}</span><b class="vsp">${money(v.p)}</b></div>
+   <div class="vsrow"><span>${tl('V sejfu ti zůstane','Left in your safe')}</span><b>${money(have-v.p)}</b></div>
+   <button type="button" class="btn" data-buy="${v.id}">${tl('Koupit','Buy')}</button><button type="button" class="btn ghost" data-cancel="1">${tl('Zpět','Back')}</button><p class="small vsmsg" id="vs-msg"></p></div>`;
+  document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d){d.remove();vWant=''}else vClick(e)})}
+function vClose(){const d=$('#vsheet');if(d)d.remove();vWant=''}
+$('#vlist').addEventListener('click',vClick);
+function vClick(e){const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pick){vConfirm(t.dataset.pick);return}
+  if(t.dataset.cancel){vClose();return}
   if(t.dataset.buy){const v=VEH.find(x=>x.id===t.dataset.buy);if(!v)return;
    if(!hasGS()){t.textContent=tl('Jen s internetem','Online only');return}
-   if(wPend.some(x=>x.kid===kid)){walFlush();$('#s-msg').textContent=tl('Ještě ukládám lup do sejfu – zkus to za chvilku.','Still saving your loot – try again in a moment.');return}
+   if(wPend.some(x=>x.kid===kid)){walFlush();($('#vs-msg')||$('#s-msg')).textContent=tl('Ještě ukládám lup do sejfu – zkus to za chvilku.','Still saving your loot – try again in a moment.');return}
    t.disabled=true;t.textContent=tl('Kupuju…','Buying…');
-   google.script.run.withSuccessHandler(w=>{walSet(kid,w);ev('nakup',v.id+' $'+v.p);vWant='';shopPaint();shopCelebrate(v);renderHomeShop()})
-    .withFailureHandler(er=>{t.disabled=false;t.textContent=tl('Koupit','Buy');$('#s-msg').textContent=String(er&&er.message||tl('Nákup se nepovedl.','Purchase failed.'))}).walletBuy(kid,FAM_T,v.id,v.p)}});
+   google.script.run.withSuccessHandler(w=>{walSet(kid,w);ev('nakup',v.id+' $'+v.p);vClose();shopPaint();shopCelebrate(v);renderHomeShop()})
+    .withFailureHandler(er=>{t.disabled=false;t.textContent=tl('Koupit','Buy');const m=$('#vs-msg')||$('#s-msg');m.textContent=String(er&&er.message||tl('Nákup se nepovedl.','Purchase failed.'))}).walletBuy(kid,FAM_T,v.id,v.p)}}
 function shopCelebrate(v){const d=document.createElement('div');d.className='vyay';d.innerHTML=`<div class="vyin"><i>${tl('NOVÁ MAŠINA V GARÁŽI','NEW RIDE IN THE GARAGE')}</i><img src="${vImg(v)}" alt=""><b>${esc(vName(v))}</b><button type="button" class="btn">${tl('Paráda!','Awesome!')}</button></div>`;
   document.body.appendChild(d);try{beep(1)}catch(e){}d.addEventListener('click',()=>d.remove())}
 function garPaint(){const el=$('#pf-gar');if(!el)return;const mine=VEH.filter(v=>vOwned(v.id));
@@ -1892,6 +1900,14 @@ body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 .gcar{margin:0;display:grid;gap:4px;justify-items:center}.gcar img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #ffd23f80}
 .gcar figcaption{font:700 12px/1.2 Barlow,sans-serif;color:#efe8ff;text-align:center}
 .gnote,.gempty{grid-column:1/-1;margin:2px 0 0;font:600 13px/1.4 Barlow,sans-serif;color:#cbbfe8}
+
+.vsheet{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:#0f0820b3;animation:vsf .18s ease-out}
+.vsin{width:100%;max-width:440px;display:grid;gap:10px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#1e1233;border-top:2px solid #2be38a;box-shadow:0 -10px 40px #0008;animation:vsu .22s ease-out}
+.vsin img{width:62%;justify-self:center;aspect-ratio:1;border-radius:14px;box-shadow:0 0 30px #ff3fa455}
+.vsn{font:400 32px/1 Anton,Impact,sans-serif;text-transform:uppercase;text-align:center}
+.vsrow{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px;border-bottom:1px solid #ffffff1a;font:600 15px Barlow,sans-serif;color:#d9ccff}.vsrow b{font:400 22px Anton,Impact,sans-serif;color:#fff}.vsrow .vsp{color:#2be38a}
+.vsin .btn{margin:0}.vsmsg{margin:0;text-align:center;color:#ff8fa8}
+@keyframes vsu{from{transform:translateY(40px);opacity:.4}}@keyframes vsf{from{opacity:0}}
 </style>
 </body>
 </html>
