@@ -443,7 +443,7 @@ body.safe .pad .go{background:linear-gradient(180deg,#3cf2b0,#14a675);color:#062
   <button class="btn" id="yay-go" type="button">Jedu dál</button></div></div>
 <div class="yay fs bst" id="bst" hidden role="dialog" aria-live="assertive"><div class="fsimg"></div><div class="flash"></div><div class="fsin">
   <div class="fcnt" id="bst-c">PŘÍKLAD 1</div><div class="fstars" id="bst-s"></div><div class="fsub" id="bst-l"></div><div class="fsp"></div>
-  <h2 id="bst-t">Busted</h2><div class="flab" id="bst-ql">SPRÁVNĚ JE</div><div class="feq" id="bst-q"></div><div class="fyour" id="bst-yw">Tvoje odpověď: <b id="bst-y"></b></div><p class="fnote" id="bst-n"></p>
+  <h2 id="bst-t">Busted</h2><div class="flab" id="bst-ql">SPRÁVNĚ JE</div><div class="feq" id="bst-q"></div><div class="fyour" id="bst-yw">Tvoje odpověď: <b id="bst-y"></b> <span id="bst-slot" hidden></span></div><p class="fnote" id="bst-n"></p>
   <button class="btn" id="bst-go" type="button">Jedu dál</button></div></div>
 
 <style>
@@ -1054,7 +1054,7 @@ function celebrate(eqTxt){
 // Busted: celá obrazovka se správným výsledkem
 // chyba: 'retry' (zkus znovu), 'reveal' (výsledek + vrátí se), 'busted' (5 ★ → cela), 'cell' (chyba v cele)
 let bstMode='';
-function showBust(mode,given){
+function showBust(mode,given,ws){
   bstMode=mode;const b=$('#bst'),m=mission(todaySess().problems);
   const w=mode==='retry'?Math.min(MAXW,m.w+Math.min(2,cur.miss)):m.w;
   b.classList.toggle('warn',mode==='retry'||mode==='reveal');
@@ -1066,6 +1066,7 @@ function showBust(mode,given){
   $('#bst-t').textContent=T[0];$('#bst-l').textContent=T[1];$('#bst-n').textContent=mode==='retry'?'':T[2];$('#bst-go').textContent=T[3];
   const showAns=mode!=='retry';$('#bst-ql').hidden=!showAns;$('#bst-q').hidden=!showAns;if(showAns)$('#bst-q').innerHTML=solvedHTML();
   $('#bst-y').textContent=given;$('#bst-yw').hidden=given===''||given==null;
+  {const sl=$('#bst-slot');if(sl){const multi=showAns&&ws!=null&&cur&&cur.answers&&cur.answers.length>1;sl.hidden=!multi;if(multi)sl.innerHTML=tl('→ do tohohle políčka patří ','→ this box needs ')+'<b>'+esc(cur.answers[ws])+'</b>'}}
   b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
 }
 function closeBust(){const b=$('#bst');if(b.hidden)return;b.hidden=true;
@@ -1074,7 +1075,7 @@ function closeBust(){const b=$('#bst');if(b.hidden)return;b.hidden=true;
 $('#bst-go').addEventListener('click',closeBust);
 function closeYay(){const y=$('#yay');if(y.hidden)return;clearTimeout(yayT);y.hidden=true;nextProblem()}
 $('#yay').addEventListener('click',closeYay);
-const solvedHTML=()=>{if(!cur.parts||cur.t==='mulseq'||!cur.parts.some(x=>x==='?'||(x&&x.f&&x.f.includes('?'))))return eqHTML(solved());let i=0;const f=x=>x==='?'?'<b>'+esc(cur.answers[i++])+'</b>':esc(x);
+const solvedHTML=()=>{if(cur.sol&&cur.parts&&cur.parts.length===1&&cur.parts[0]==='?')return `<span class="sm">${esc(cur.sol)}</span>`;if(!cur.parts||cur.t==='mulseq'||!cur.parts.some(x=>x==='?'||(x&&x.f&&x.f.includes('?'))))return eqHTML(solved());let i=0;const f=x=>x==='?'?'<b>'+esc(cur.answers[i++])+'</b>':esc(x);
   const s=cur.parts.map(x=>x&&x.f?f(x.f[0])+'/'+f(x.f[1]):f(x)).join(cur.grid?', ':' ');return `<span class="${String(solved()).length>16?'sm':''}">${s}</span>`};
 const solved=()=>{if(cur.sol)return cur.sol;let i=0;const f=x=>x==='?'?cur.answers[i++]:x;return cur.parts.map(x=>x&&x.f?f(x.f[0])+'/'+f(x.f[1]):f(x)).join(cur.grid?', ':' ')};
 function check(){
@@ -1087,12 +1088,12 @@ function check(){
     return}
   if(TZ){tzWrong();return}
   if(PG){beep(0);const eq0=$('#eq');if(eq0)eq0.classList.add('shake');pgAnswer(false,String(v));return}
-  cur.given.push(v);tries++;cur.miss++;beep(0);bust();drawStage('no');const eq=$('#eq');if(eq){eq.classList.add('shake');requestAnimationFrame(()=>eq.querySelectorAll('.box.act').forEach(b=>b.classList.add('fade')))}
+  const ws=cur.si;cur.given.push(v);tries++;cur.miss++;beep(0);bust();drawStage('no');const eq=$('#eq');if(eq){eq.classList.add('shake');requestAnimationFrame(()=>eq.querySelectorAll('.box.act').forEach(b=>b.classList.add('fade')))}
   const m=mission(todaySess().problems),reveal=()=>{while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}};
   let mode=m.cell?'cell':m.w+Math.min(2,cur.miss)>=MAXW?'busted':cur.miss>=2?'reveal':'retry';
   typed='';
   if(mode!=='retry'){reveal();requeue();record(false)}
-  setTimeout(()=>{if(!cur)return;showBust(mode,String(v))},650);
+  setTimeout(()=>{if(!cur)return;showBust(mode,String(v),ws)},650);
 }
 function checkLat(v){
   const L=cur.L,st=L.steps[L.i];
@@ -1159,7 +1160,7 @@ function partyDone(kind){const el=$('#s-done');el.classList.remove('go');void el
   else if(kind==='ride'){setTimeout(()=>burst(36,{x:50,y:16,spread:360,power:34}),350)}}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=['#ff6a1f','#7a4dff','#16a058','#ffc21a','#2d8cff'];for(let i=0;i<40;i++){const e=document.createElement('i');e.className='conf';e.style.left=R(0,100)+'vw';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
 $('#more').onclick=()=>{if(doneStage==='loot'){tzStart();return}openBoard()};
-$('#home2').onclick=()=>{if(doneStage==='loot'){ev('lup_propadl','utekl bez lupu');const lost=LOOT?LOOT.amt:0;bank(false);bankedView('skip',0,lost);return}show('home');renderHome()};
+$('#home2').onclick=()=>{if(doneStage==='loot'){ev('lup_propadl','utekl bez lupu $'+(LOOT?LOOT.amt:0));const lost=LOOT?LOOT.amt:0;bank(false);bankedView('skip',0,lost);return}show('home');renderHome()};
 $('#pback').onclick=()=>{if(!TZ&&!PG)ev('mise_prerusena',cur?cur.t:'');if(TZ){tzEnd(false);return}if(PG){ev('pg_prerusena',PG.mode);PG=null;cur=null;pgMenu();return}cur=null;show('home');renderHome()};
 
 /* ---------- statistiky ---------- */
@@ -1387,7 +1388,7 @@ $('#bback').onclick=()=>{show('home');renderHome()};
 // lup po misi → trezor nebo rovnou do sejfu
 let LOOT=null,doneStage='',TZ=null;
 function lootNew(busted){const M=misById(curMisId()),c=cfg(kid),md=mdGet(),cnt=md.c[M.id]||0,isD=misDaily(c.grade,c)===M.id;
-  const amt=payOf(M,isD);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);ev(busted?'mise_zatcen':'mise_splnena',M.id+(isD?':dne':''));
+  const amt=payOf(M,isD);md.c[M.id]=cnt+1;LS.set('pc_md_'+kid,md);ev(busted?'mise_zatcen':'mise_splnena',M.id+(isD?':dne':'')+' $'+amt);
   if(busted){LOOT=null;LS.set('pc_loot_'+kid,null);doneStage='banked';
     $('#d-loot').innerHTML=`<div class="lootc lost"><i>LUP ZABAVEN</i><b>${money(0)}</b><small>${tl('Chytila tě policie a vzala ti '+money(amt)+'. Příště jim ujeď!','The police caught you and took '+money(amt)+'. Get away from them next time!')}</small></div>`;
     $('#more').textContent='Další mise';$('#home2').textContent='Domů';return}
@@ -1411,7 +1412,7 @@ function tzHud(){$('#pcnt').textContent='TREZOR · LUP '+money(TZ?TZ.amt:0);$('#
 function tzWrong(){beep(0);TZ.miss++;typed='';const eq=$('#eq');if(eq)eq.classList.add('shake');
   if(TZ.miss<2){drawStage('no');setTimeout(()=>{if(!TZ)return;drawStage();locked=false;setPrompt('Vedle! Ještě jeden pokus.','pgfb')},500);locked=true;return}
   while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}locked=true;drawStage();setPrompt('Trezor odolal, lup propadl. Kód byl: <b>'+esc(cur.answers.join(', '))+'</b>','pgfb');setTimeout(()=>tzEnd(false),2200)}
-function tzEnd(ok){ev(ok?'trezor_ok':'trezor_fail');const lost=LOOT?LOOT.amt:0;TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t,lost)}
+function tzEnd(ok){ev(ok?'trezor_ok':'trezor_fail','$'+(LOOT?LOOT.amt:0));const lost=LOOT?LOOT.amt:0;TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t,lost)}
 // avatary za lup
 const AVP=[0,0,0,0,15,20,25,30,40,50,65,80,100,130,160,200];
 const avOwned=i=>AVP[i]===0||(wal().owned||[]).includes('av'+i)||AVS[i]===(base(kid)||{}).avatar;
@@ -1823,6 +1824,7 @@ body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 #s-home.st-hot.st-hot.st-hot .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) 0px;background-repeat:no-repeat;background-color:#2a1840}
 #s-home.st-cell.st-cell.st-cell .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) 0px;background-repeat:no-repeat;background-color:#2a1840}
 #s-home.st-clean.st-clean.st-clean .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) 0px;background-repeat:no-repeat;background-color:#2a1840}
+#bst #bst-slot{display:block;margin-top:4px;color:#fff;opacity:.95}#bst #bst-slot[hidden]{display:none}#bst #bst-slot b{color:var(--ok);text-shadow:0 0 12px #2be38a73}
 </style>
 </body>
 </html>
