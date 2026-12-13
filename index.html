@@ -1687,7 +1687,7 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .avs button{border-radius:10px}
 .sw{font:600 17px Barlow,sans-serif!important}
 
-@media(max-height:700px){#s-home .hello{margin-top:80px}.pick h1{margin-top:40px}.cta{font-size:24px;margin-top:10px}}
+@media(max-height:700px){.pick h1{margin-top:40px}.cta{font-size:24px;margin-top:10px}}
 
 /* Hejného prostředí */
 .chain{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;font:900 clamp(24px,7.6vw,36px)/1 'Barlow Condensed',sans-serif}
@@ -1813,6 +1813,14 @@ body.safe .safehd{margin:0 0 8px}body.safe .safehd .dial{width:36px;height:36px}
 body.safe .lcd .eq.grid>span:not(.box){height:clamp(34px,5dvh,44px)}
 body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 
+
+/* ---------- hero: pozice obrázků, aby obličeje nekryly logo/avatar/pozdrav (spočítáno pro 360–430 px) ---------- */
+#s-home .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) -25px;background-repeat:no-repeat;background-color:#2a1840}
+#s-home.after.after .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + -50px) -20px;background-repeat:no-repeat;background-color:#2a1840}
+#s-home.st-chase.st-chase.st-chase .hero{background-size:100% 100%,760px 760px;background-position:0 0,calc(50% + -30px) 0px;background-repeat:no-repeat;background-color:#2a1840}
+#s-home.st-hot.st-hot.st-hot .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) -30px;background-repeat:no-repeat;background-color:#2a1840}
+#s-home.st-cell.st-cell.st-cell .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) 0px;background-repeat:no-repeat;background-color:#2a1840}
+#s-home.st-clean.st-clean.st-clean .hero{background-size:100% 100%,540px 540px;background-position:0 0,calc(50% + 0px) 0px;background-repeat:no-repeat;background-color:#2a1840}
 </style>
 </body>
 </html>
