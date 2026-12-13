@@ -298,7 +298,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <p class="wmsg" id="wmsg"></p>
   <button class="btn" id="go">Začít misi</button>
   <div class="hbtns"><button class="rulesbtn" id="rules-open" type="button">? Jak se hraje</button><button class="rulesbtn" id="rec-open" type="button">🏆 Rekordy</button><button class="rulesbtn" id="prof-open" type="button">⚙ Profil</button></div>
-  <button class="shopbtn" id="shop-open" type="button"><span>🏎️</span><b>Autosalon</b><small id="shop-hint">Utrať lup za auta</small></button>
   <a class="movebox" id="movebox2" hidden target="_top"><b>Nová verze bez lišty Googlu</b><span>Otevři ji a přidej si ji na plochu telefonu (Sdílet → Přidat na plochu).</span></a>
   <p class="store small mute" id="store">Připojuji…</p>
 </section>
@@ -340,6 +339,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="avs" id="pf-av"></div><div id="pf-buy"></div>
     <div class="lab2">Moje garáž</div>
     <div class="gar" id="pf-gar"></div>
+    <button class="shopbtn" id="shop-open" type="button"><span>🏎️</span><b>Autosalon</b><small id="shop-hint">Utrať lup za auta</small></button>
     <div class="lab2">Tvoje barva</div>
     <div class="cols" id="pf-col"></div>
     <label class="sw"><input type="checkbox" id="pf-snd"><span></span>Zvuky ve hře</label>
@@ -1445,8 +1445,8 @@ function shopPaint(){const have=walBal();$('#s-wal').textContent=money(have);
    return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}</div>
     <div class="vt"><b>${esc(vName(v))}</b><span class="vp">${money(v.p)}</span></div>
     ${own?'':can?`<button type="button" class="btn vb" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:`<div class="vneed">${tl('Chybí ti','You need')} <b>${money(v.p-have)}</b>${i===firstLocked?'':''}</div>`}</div>`}).join('')}
-function openShop(){vWant='';$('#s-msg').textContent='';show('shop');shopPaint();walLoad(kid);ev('autosalon')}
-$('#shop-open').onclick=openShop;$('#sback').onclick=()=>{show('home');renderHome()};
+let shopFrom='home';function openShop(){shopFrom=screen==='profile'?'profile':'home';vWant='';$('#s-msg').textContent='';show('shop');shopPaint();walLoad(kid);ev('autosalon')}
+$('#shop-open').onclick=openShop;$('#sback').onclick=()=>{if(shopFrom==='profile'){openProfile()}else{show('home');renderHome()}};
 function vConfirm(id){const v=VEH.find(x=>x.id===id);if(!v)return;const have=walBal();vWant=id;
   const d=document.createElement('div');d.className='vsheet';d.id='vsheet';
   d.innerHTML=`<div class="vsin" role="dialog" aria-modal="true"><img src="${vImg(v)}" alt=""><b class="vsn">${esc(vName(v))}</b>
@@ -1879,7 +1879,7 @@ body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 #bst #bst-slot{display:block;margin-top:4px;color:#fff;opacity:.95}#bst #bst-slot[hidden]{display:none}#bst #bst-slot b{color:var(--ok);text-shadow:0 0 12px #2be38a73}
 
 /* autosalon */
-.shopbtn{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 16px;border-radius:14px;border:2px solid #0f0820;background:linear-gradient(135deg,#2a1840,#3a1f5a);color:#fff;text-align:left;box-shadow:0 4px 0 #0f0820;cursor:pointer}
+.shopbtn{margin-bottom:8px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px 16px;border-radius:14px;border:2px solid #0f0820;background:linear-gradient(135deg,#2a1840,#3a1f5a);color:#fff;text-align:left;box-shadow:0 4px 0 #0f0820;cursor:pointer}
 .shopbtn span{grid-row:1/3;font-size:34px;line-height:1}.shopbtn b{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}.shopbtn small{font:600 14px/1.3 Barlow,sans-serif;color:#d9ccff}
 .shopbtn.ready{border-color:#2be38a;box-shadow:0 4px 0 #0f0820,0 0 18px #2be38a59}.shopbtn.ready small{color:#2be38a}
 .shopbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0f0820}
