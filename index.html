@@ -1064,7 +1064,7 @@ function showBust(mode,given){
     busted:['Busted','5 HVĚZD – MATEMATICKÁ POLICIE TĚ MÁ!','Jsi v cele. Uteč: '+JAIL+' správně za sebou a jsi zpátky na 3 hvězdách. Tenhle příklad se ti vrátí.','Utéct z cely'],
     cell:['Zpátky do cely',tl('SÉRIE OD ZAČÁTKU – 0 ZE '+JAIL,'STREAK RESET – 0 OF '+JAIL),tl('Příklad se ti za chvíli vrátí. Teď '+JAIL+' správně za sebou!','The problem will come back in a moment. Now '+JAIL+' correct in a row!'),'Jedu dál']}[mode];
   $('#bst-t').textContent=T[0];$('#bst-l').textContent=T[1];$('#bst-n').textContent=mode==='retry'?'':T[2];$('#bst-go').textContent=T[3];
-  const showAns=mode!=='retry';$('#bst-ql').hidden=!showAns;$('#bst-q').hidden=!showAns;if(showAns)$('#bst-q').innerHTML=eqHTML(solved());
+  const showAns=mode!=='retry';$('#bst-ql').hidden=!showAns;$('#bst-q').hidden=!showAns;if(showAns)$('#bst-q').innerHTML=solvedHTML();
   $('#bst-y').textContent=given;$('#bst-yw').hidden=given===''||given==null;
   b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
 }
@@ -1074,6 +1074,8 @@ function closeBust(){const b=$('#bst');if(b.hidden)return;b.hidden=true;
 $('#bst-go').addEventListener('click',closeBust);
 function closeYay(){const y=$('#yay');if(y.hidden)return;clearTimeout(yayT);y.hidden=true;nextProblem()}
 $('#yay').addEventListener('click',closeYay);
+const solvedHTML=()=>{if(!cur.parts||cur.t==='mulseq'||!cur.parts.some(x=>x==='?'||(x&&x.f&&x.f.includes('?'))))return eqHTML(solved());let i=0;const f=x=>x==='?'?'<b>'+esc(cur.answers[i++])+'</b>':esc(x);
+  const s=cur.parts.map(x=>x&&x.f?f(x.f[0])+'/'+f(x.f[1]):f(x)).join(cur.grid?', ':' ');return `<span class="${String(solved()).length>16?'sm':''}">${s}</span>`};
 const solved=()=>{if(cur.sol)return cur.sol;let i=0;const f=x=>x==='?'?cur.answers[i++]:x;return cur.parts.map(x=>x&&x.f?f(x.f[0])+'/'+f(x.f[1]):f(x)).join(cur.grid?', ':' ')};
 function check(){
   if(cur.t==='lattice')return checkLat(+typed);
@@ -1623,7 +1625,7 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .fsp{flex:1;min-height:20px}
 #yay h2{margin:18px 0 0;font:400 clamp(60px,20vw,78px)/1 Anton,Impact,sans-serif;letter-spacing:.01em;color:var(--ok);text-transform:uppercase;text-shadow:0 6px 0 #0d051ab3,0 8px 30px #0d051a73;-webkit-text-stroke:0}
 .feq{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font:900 42px/1.1 'Barlow Condensed',sans-serif;text-shadow:0 2px 10px #0d051ab3}
-.feq b{font-size:54px;font-weight:900}.feq .sm{font-size:26px}
+.feq b{font-size:54px;font-weight:900}.feq .sm{font-size:26px}.feq .sm b{font-size:32px}
 #yay .feq{margin-top:8px}
 #yay .btn,#bst .btn{width:100%}
 .yay.fs small{display:none}
