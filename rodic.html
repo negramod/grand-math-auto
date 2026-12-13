@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px;box-shadow:0 10px 30px #0006}
 .mute{color:var(--mute)}.small{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nwb{font:700 10px/1 system-ui;letter-spacing:.04em;text-transform:uppercase;background:#2ee6a6;color:#0b2a20;border-radius:6px;padding:2px 5px;vertical-align:2px;margin-left:4px}
 </style>
 <style id="assets">:root{--img-hero1:url("img/hero1.jpg");--img-hero2:url("img/hero2.jpg");--img-busted:url("img/busted.jpg");--img-spravne:url("img/spravne.jpg");--img-mise:url("img/mise.jpg");}</style>
 </head>
@@ -169,6 +170,7 @@ const SKILLS=[
   ['add',2,'Sčítání (do „počítá do“)','36 + 27'],['sub',2,'Odčítání (do „počítá do“)','52 − 18'],['addx',2,'Sčítání přes desítku','48 + 7'],['subx',2,'Odčítání přes desítku','41 − 6'],['missing',2,'Rovnice (+ a −)','12 + □ = 24'],['mulseq',2,'Násobilková řada – doplň chybějící','5, 10, □, 20 … 50'],['sipky',2,'Šipky (Hejný)','5 →+3→ □ →−2→ □'],['pavucina',2,'Pavučiny (Hejný)','střed 7, šipky +3, −2, +5'],['pyramida',2,'Součtové trojúhelníky (Hejný)','dole 4, 6, 3 → nahoru'],['mul25',2,'Násobilka 2, 3, 4, 5, 10','4 × 5'],['dbl',2,'Dvojnásobek a polovina','polovina z 36'],
   ['mul',3,'Násobilka celá','7 × 8'],['div',3,'Dělení v oboru násobilky','56 : 7'],['divr',3,'Dělení se zbytkem','23 : 4 = 5 zb. 3'],['lattice',3,'Indické násobení','47 × 6 v mřížce'],['mul1d',3,'Násobení zpaměti','23 × 4'],['add1000',3,'Sčítání a odčítání do 1000','348 + 275'],['round10',3,'Zaokrouhlování na desítky','347 ≈ 350'],['order',3,'Pořadí operací','3 + 4 × 2'],['missmul',3,'Rovnice s násobením','□ × 4 = 28'],
   ['mulbig',4,'Násobení trojciferného čísla','234 × 3'],['div1d',4,'Dělení jednociferným','156 : 4'],['round100',4,'Zaokrouhlování na stovky','2 470 ≈ 2 500'],['fracof',4,'Zlomek z čísla','¾ z 20'],['fracpic',4,'Jaký zlomek je vybarvený','obrázek → 3/8'],
+  ['znak',1,'Najdi znaménko (Abaku)','7 ○ 5 = 12'],['sousede',1,'Sousedé (Hejný)','3, ?, 5, ?, 4, ? – trojice dají 12'],['nctverec',2,'Násobilkové čtverce (Hejný)','rohy 3, 4 → strana 12'],['delba',2,'Dělba lupu – dvě neznámá čísla','dohromady 20, šéf o 4 víc'],['hlidka',2,'Dokola – hodiny a opakování','je 9 h, za 5 h bude ?'],['sifra',3,'Skryté číslice (algebrogramy)','3? + ?5 = 82'],
   ['fracadd',5,'Sčítání zlomků se stejným jmenovatelem','2/7 + 3/7'],['add10000',5,'Sčítání a odčítání do 10 000','4 568 + 2 375']
 ];
 const TL=Object.fromEntries(SKILLS.map(x=>[x[0],x[2].replace(/ \(.*\)$/,'')]));
@@ -352,8 +354,14 @@ const MIS={
   3:[MIX_M,{id:'lat',ic:'💎',n:'Indická loupež',d:'Indické násobení',f:['lattice'],pay:20},{id:'mul3',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a rovnice s násobením',f:['mul','missmul'],pay:14},{id:'div',ic:'💰',n:'Dělení kořisti',d:'Dělení, i se zbytkem',f:['div','divr'],pay:15},{id:'mul1d',ic:'🧠',n:'Násobení zpaměti',d:'Dvojciferné × jednociferné',f:['mul1d'],pay:16},{id:'ord',ic:'🚦',n:'Přednost v jízdě',d:'Násobení má přednost',f:['order'],pay:15},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:15},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:14},{id:'big3',ic:'🏙️',n:'Velké město',d:'Do 1000 a zaokrouhlování',f:['add1000','round10'],pay:14}],
   4:[MIX_M,{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:18},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:18},{id:'frac4',ic:'🍕',n:'Pizza gang',d:'Zlomky',f:['fracof','fracpic'],pay:17},{id:'r100',ic:'🎯',n:'Odhadce',d:'Zaokrouhlování na stovky',f:['round100'],pay:13},{id:'mul4',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a dělení',f:['mul','div'],pay:13}],
   5:[MIX_M,{id:'frac5',ic:'🍕',n:'Pizza gang',d:'Sčítání zlomků',f:['fracadd','fracpic'],pay:18},{id:'big5',ic:'🏙️',n:'Velké město',d:'Do 10 000',f:['add10000'],pay:16},{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:18},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:18}]};
+const M_ZNAK={id:'znak',ic:'🃏',n:'Falešné znaménko',d:'Které znaménko chybí',f:['znak'],pay:12,nw:1},M_TRIO={id:'trio',ic:'👬',n:'Tři kumpáni',d:'Sousedé – tři vedle sebe dají stejně',f:['sousede'],pay:13,nw:1},
+  M_KASA={id:'kasa',ic:'🔲',n:'Rohová kasa',d:'Násobilkové čtverce',f:['nctverec'],pay:15,nw:1},M_SIFRA={id:'sifra',ic:'🔐',n:'Šifra trezoru',d:'Skryté číslice',f:['sifra'],pay:17,nw:1},
+  M_DELBA={id:'delba',ic:'⚖️',n:'Dělba lupu',d:'Dvě neznámá čísla',f:['delba'],pay:15,nw:1},M_HLID={id:'hlidka',ic:'🕐',n:'Hlídka dokola',d:'Hodiny a opakování',f:['hlidka'],pay:14,nw:1};
+const MIS_NEW={1:[M_ZNAK,M_TRIO],2:[M_ZNAK,M_TRIO,M_KASA,M_DELBA,M_HLID],3:[M_TRIO,M_KASA,M_SIFRA,M_DELBA,M_HLID],4:[M_SIFRA,M_DELBA,M_HLID],5:[M_SIFRA,M_DELBA]};
+Object.keys(MIS_NEW).forEach(g=>MIS[g].push(...MIS_NEW[g]));
+const MIS_V='_v2',misOn=(M,sel)=>M.id==='mix'||!sel||sel.includes(M.id)||(M.nw&&!sel.includes(MIS_V));
 const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
-function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>M.id==='mix'||!sel||sel.includes(M.id))}
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel))}
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString('cs-CZ');
 
@@ -361,13 +369,13 @@ let WALL={};const misOpen={};
 function misCard(k,c){const g=c.grade||KIDS[k].grade||2,all=misAll(g),sel=Array.isArray(c.missions)&&c.missions.length?c.missions:null,dly=c.daily||'',auto=misDaily(g,c),w=WALL[k];
   return `<details class="more mis" data-mo="${k}"${misOpen[k]?' open':''}><summary>Mise a lup${w?` <span class="mute">(${money(w.bal)} v sejfu)</span>`:''}</summary>
   <p class="small mute" style="margin:0 0 8px">Zaškrtnuté mise dítě uvidí na nástěnce. Každá mise má zaměření (4 ze 6 příkladů), zbytek doplní úlohy z katalogu níž. Mise dne vyplácí dvojnásobek – nastavte ji na to, co potřebuje trénovat.</p>
-  <div class="mrows">${all.map(M=>{const on=M.id==='mix'||!sel||sel.includes(M.id);return `<div class="mrow"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}</b><small>${esc(M.d)} · ${money(M.pay)}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
+  <div class="mrows">${all.map(M=>{const on=misOn(M,sel);return `<div class="mrow"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}${M.nw?' <span class="nwb">nové</span>':''}</b><small>${esc(M.d)} · ${money(M.pay)}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
   <label class="dly auto"><input type="radio" name="dly-${k}" data-dk="${k}" value="" ${!dly?'checked':''}> Mise dne se střídá sama${!dly?' (dnes: '+esc((all.find(M=>M.id===auto)||MIX_M).n)+')':''}</label>
   <p class="small mute" id="ms-${k}" style="margin:6px 0 0">${w?'V sejfu '+money(w.bal)+(w.today?' · dnes vydělal '+money(w.today):''):''}</p></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mo)misOpen[d.dataset.mo]=d.open},true);
 document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.mk||t.dataset.dk;if(!k)return;
   const ids=[...document.querySelectorAll(`input[data-mk="${k}"]`)].filter(x=>x.checked).map(x=>x.dataset.mid);
-  const r=document.querySelector(`input[data-dk="${k}"]:checked`),daily=r?r.value:'';if(daily&&!ids.includes(daily))ids.push(daily);
+  const r=document.querySelector(`input[data-dk="${k}"]:checked`),daily=r?r.value:'';if(daily&&!ids.includes(daily))ids.push(daily);ids.push(MIS_V);
   const o=Object.assign({},configs[k]||{},{missions:ids,daily});const msg=document.getElementById('ms-'+k);if(msg)msg.textContent='Ukládám…';
   try{await run('saveConfig',T,k,JSON.stringify(o));configs[k]=o;if(msg)msg.textContent='Uloženo – na nástěnce se to projeví při dalším otevření appky.'}catch(er){if(msg)msg.textContent='Uložení se nepodařilo, zkuste to znovu.'}});
 function loadWallets(){if(!(window.BOOT&&BOOT.pages)&&!(typeof google!=='undefined'))return;run('getWallets',T).then(w=>{WALL=w||{};render()}).catch(()=>{})}

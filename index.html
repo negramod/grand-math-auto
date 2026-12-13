@@ -605,7 +605,13 @@ const SKILLS={
   fracof:{g:4,l:'Zlomek z čísla',p:'Kolik to je?'},
   fracpic:{g:4,l:'Jaký zlomek je vybarvený',p:'Kolik dílků je vybarvených (nahoru) a na kolik je to rozdělené (dolů)?'},
   fracadd:{g:5,l:'Sčítání zlomků',p:'Sečti čitatele, jmenovatel zůstává.'},
-  add10000:{g:5,l:'Sčítání a odčítání do 10 000',p:'Kolik to je?'}
+  add10000:{g:5,l:'Sčítání a odčítání do 10 000',p:'Kolik to je?'},
+  znak:{g:1,l:'Najdi znaménko (Abaku)',p:'Které znaménko patří doprostřed?'},
+  sousede:{g:1,l:'Sousedé',p:'Každá tři čísla vedle sebe dají stejný součet.'},
+  nctverec:{g:2,l:'Násobilkové čtverce',p:'Číslo na straně je součin dvou rohů vedle něj.'},
+  delba:{g:2,l:'Dělba lupu (dvě neznámá čísla)',p:'Kolik dostane každý?'},
+  hlidka:{g:2,l:'Dokola – hodiny a opakování',p:'Kde to skončí?'},
+  sifra:{g:3,l:'Skryté číslice',p:'Které číslice chybí?'}
 };
 // CTA nad každým příkladem – co má hráč udělat
 const CTA={cmp:'Vyber správné znaménko!',add20:'Sečti a jeď dál!',sub20:'Odečti a jeď dál!',seq:'Doplň další číslo v řadě!',
@@ -613,9 +619,9 @@ const CTA={cmp:'Vyber správné znaménko!',add20:'Sečti a jeď dál!',sub20:'O
   mul25:'Vynásob!',dbl:'Spočítej to!',mul:'Vynásob!',div:'Vyděl!',divr:'Vyděl a najdi zbytek!',lattice:'Vyplň mřížku a rozlušti výsledek!',
   mul1d:'Vynásob zpaměti!',add1000:'Spočítej to!',round10:'Zaokrouhli na desítky!',order:'Pozor na pořadí – nejdřív násob!',missmul:'Najdi chybějící číslo!',
   mulbig:'Vynásob velké číslo!',div1d:'Vyděl!',round100:'Zaokrouhli na stovky!',fracof:'Spočítej část z celku!',fracpic:'Jaký zlomek je vybarvený?',
-  fracadd:'Sečti zlomky!',add10000:'Spočítej to!',mulseq:'Doplň kombinaci a otevři trezor!',sipky:'Projeď šipky až do cíle!',pavucina:'Rozpleť pavučinu!',pyramida:'Postav pyramidu až nahoru!'};
+  fracadd:'Sečti zlomky!',add10000:'Spočítej to!',mulseq:'Doplň kombinaci a otevři trezor!',sipky:'Projeď šipky až do cíle!',pavucina:'Rozpleť pavučinu!',pyramida:'Postav pyramidu až nahoru!',znak:'Najdi správné znaménko!',sousede:'Doplň řadu kumpánů!',nctverec:'Doplň rohovou kasu!',delba:'Rozděl lup!',hlidka:'Spočítej, kde to skončí!',sifra:'Rozlušti šifru!'};
 // nápověda pod příkladem jen tam, kde opravdu pomůže
-const HINT={sipky:'Číslo na šipce říká, co se s číslem stane.',pavucina:'Ze středu jdi po šipkách ven.',pyramida:'Dvě sousední čísla sečti a napiš nad ně.',order:'Násobení má přednost před sčítáním.',fracpic:'Nahoru: kolik dílků je vybarvených. Dolů: na kolik dílků je to rozdělené.',fracadd:'Sečti horní čísla, spodní číslo zůstává.',divr:'Nejdřív kolikrát se tam vejde, pak kolik zbyde.',round10:'Pětka a víc nahoru, jinak dolů.',round100:'Padesát a víc nahoru, jinak dolů.'};
+const HINT={sipky:'Číslo na šipce říká, co se s číslem stane.',pavucina:'Ze středu jdi po šipkách ven.',pyramida:'Dvě sousední čísla sečti a napiš nad ně.',order:'Násobení má přednost před sčítáním.',fracpic:'Nahoru: kolik dílků je vybarvených. Dolů: na kolik dílků je to rozdělené.',fracadd:'Sečti horní čísla, spodní číslo zůstává.',divr:'Nejdřív kolikrát se tam vejde, pak kolik zbyde.',round10:'Pětka a víc nahoru, jinak dolů.',round100:'Padesát a víc nahoru, jinak dolů.',nctverec:'Číslo na straně je součin dvou rohů vedle něj.',znak:'Zkus znaménka po jednom a ověř, jestli to vyjde.'};
 const TL=Object.fromEntries(Object.entries(SKILLS).map(([k,v])=>[k,v.l]));
 const ORDER=Object.keys(SKILLS);
 const KIDS={
@@ -736,9 +742,55 @@ function gen(t,c){
   if(t==='sipky')return genSipky(c);
   if(t==='pavucina')return genPavucina(c);
   if(t==='pyramida')return genPyramida(c);
+  if(['znak','sousede','nctverec','delba','hlidka','sifra'].includes(t)){const h=genHmat(t,c);if(h)return h}
   if(t==='lattice'){let A;do{A=R(12,Math.max(12,c.latA))}while(A%10===0);const B=R(2,Math.min(10,Math.max(2,c.latB)));return{t,A,B,ans:A*B,answers:[A*B],L:latt(A,B)}}
   return addsub(M,'+');
 }
+
+// ---------- H-mat principy: znaménko, sousedé, násobilkové čtverce, dělba, dokola, šifra ----------
+function genHmat(t,c){const g=Math.max(1,Math.min(5,+c.grade||2)),pick=a=>a[R(0,a.length-1)];
+  if(t==='znak'){const ops=g<=1?['+','−']:g===2?['+','−','×']:['+','−','×',':'],M=g<=1?10:g===2?50:100;
+    const f={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,':':(a,b)=>b&&a%b===0?a/b:NaN};
+    for(let k=0;k<200;k++){const op=pick(ops);let a,b;
+      if(op==='×'){a=R(2,g===2?5:10);b=R(2,10)}else if(op===':'){b=R(2,9);a=b*R(2,10)}else{a=R(1,M);b=R(1,op==='−'?a:M-a)}
+      const v=f[op](a,b);if(!(v>=0)||ops.filter(o=>f[o](a,b)===v).length!==1)continue;
+      return{t,parts:[a,'?',b,'=',v],answers:[op],ans:op,choices:ops,sol:a+' '+op+' '+b+' = '+v}}
+    return{t,parts:[3,'?',4,'=',7],answers:['+'],ans:'+',choices:ops}}
+  if(t==='sousede'){const [lo,hi]=g<=1?[6,10]:g===2?[10,20]:[20,60];
+    for(let k=0;k<200;k++){const S=R(lo,hi),x=R(1,S-2),y=R(1,S-x-1),z=S-x-y;if(new Set([x,y,z]).size<3)continue;
+      const v=[x,y,z,x,y,z],hide=R(0,2),o=[0,1,2].filter(i=>i!==hide),sh=new Set(o.map(i=>i+3*R(0,1)));
+      const parts=[],answers=[];v.forEach((n,i)=>{if(sh.has(i))parts.push(n);else{parts.push('?');answers.push(n)}});
+      return{t,parts,answers,ans:answers.join(', '),hint:`Každá tři čísla vedle sebe dají dohromady <b>${S}</b>.`,qt:`sousedé, součet ${S}: `+parts.join(' '),sm:true,sol:v.join(', ')+` (vždy ${S})`}}}
+  if(t==='nctverec'){const hi=g<=2?5:10,lo=g<=2?1:2;
+    for(let k=0;k<100;k++){const a=R(lo,hi),b=R(lo,hi),cc=R(lo,hi),d=R(lo,hi);if(new Set([a*b,b*cc,cc*d,d*a]).size<3)continue;
+      const back=Math.random()<(g>=3?.5:.25);
+      const C=back?[a,null,null,null]:[a,b,cc,d],Sd=back?[a*b,b*cc,cc*d,d*a]:[null,null,null,null];
+      // pořadí čtení: LH roh, horní, PH roh, levá, pravá, LD roh, dolní, PD roh
+      const rd=[[C[0],a],[Sd[0],a*b],[C[1],b],[Sd[3],d*a],[Sd[1],b*cc],[C[3],d],[Sd[2],cc*d],[C[2],cc]];
+      const answers=rd.filter(r=>r[0]==null).map(r=>r[1]);
+      return{t,parts:['?'],answers,ans:answers.join(', '),sq:{rd,back},qt:back?`čtverec: roh ${a}, strany ${a*b}, ${b*cc}, ${cc*d}, ${d*a}`:`čtverec: rohy ${a}, ${b}, ${cc}, ${d}`,
+        sol:`${a}×${b}=${a*b}, ${b}×${cc}=${b*cc}, ${cc}×${d}=${cc*d}, ${d}×${a}=${d*a}`,hint:back?'Strana děleno známý roh = vedlejší roh.':''}}}
+  if(t==='delba'){const M=g<=2?20:g===3?100:1000;
+    for(let k=0;k<200;k++){const ratio=g>=3&&Math.random()<.4;let s,big,txt;
+      if(ratio){const q=R(2,g>=4?5:4);s=R(2,Math.floor(M/(q+1)));big=s*q;txt=`dostane <b>${q}×</b> víc`}
+      else{s=R(1,Math.floor(M/2)-1);const d=R(1,Math.max(1,Math.floor(M/2)));big=s+d;txt=`dostane o <b>$${d}</b> víc`}
+      const S=s+big;if(S>M||s===big)continue;
+      return{t,parts:['menší:','?','větší:','?'],answers:[s,big],ans:s+', '+big,pic:`<div class="story">Dva lupiči mají dohromady <b>$${S}</b>. Šéf ${txt} než parťák.</div>`,
+        qt:`dělba: dohromady ${S}, šéf ${txt.replace(/<\/?b>/g,'')}`,sol:`parťák $${s}, šéf $${big} (dohromady $${S})`,hint:ratio?'Rozděl lup na stejné díly – šéf má víc dílů.':'Nejdřív odeber, o kolik má šéf víc, a zbytek rozděl napůl.'}}}
+  if(t==='hlidka'){if(Math.random()<.5){const h=R(1,12),n=R(2,g<=2?12:g===3?30:100),back=g>=3&&Math.random()<.35,r=back?((h-1-n)%12+12)%12+1:(h-1+n)%12+1;
+      return{t,parts:back?['Je',h,'h. Před',n,'h bylo','?','h']:['Je',h,'h. Za',n,'h bude','?','h'],answers:[r],ans:String(r),sm:true,pic:'<div class="story">🕐 Hlídka chodí podle ciferníku – po 12 je zase 1.</div>',sol:`${back?'před':'za'} ${n} h ${back?'bylo':'bude'} ${r} h`}}
+    const L=R(2,g<=2?3:4),pat=[];while(pat.length<L){const v=R(1,9);if(!pat.includes(v))pat.push(v)}
+    const N=R(L*2+2,g<=2?20:g===3?50:100),r=pat[(N-1)%L],show=[...pat,...pat].map(v=>v+',');
+    return{t,parts:[...show,'…',N+'. číslo =','?'],answers:[r],ans:String(r),sm:true,qt:`opakování ${pat.join(',')}…, ${N}. číslo`,sol:`opakuje se po ${L}, ${N}. číslo je ${r}`,hint:`Řada se pořád opakuje po ${L}.`}}
+  if(t==='sifra'){
+    if(g>=4&&Math.random()<.5){for(let k=0;k<100;k++){const a=R(12,99),m=R(3,9),p=a*m,t1=Math.floor(a/10),u=a%10;
+        return{t,parts:['?',u,'×',m,'=',p],cols:{a:['?',u],b:[m],s:String(p),op:'×'},answers:[t1],ans:String(t1),sol:`${a} × ${m} = ${p}`,qt:`šifra: ?${u} × ${m} = ${p}`,hint:'Zkoušej číslice na místo otazníku.'}}}
+    const big=g>=4,lo=big?100:10,hi=big?499:49;
+    for(let k=0;k<200;k++){const a=R(lo,hi),b=R(lo,hi),s=a+b;const A_=String(a).split('').map(Number),B_=String(b).split('').map(Number),n=A_.length;
+      const pa=A_.slice(),pb=B_.slice();pa[n-1]='?';pb[n-2]='?';
+      const answers=[A_[n-1],B_[n-2]];
+      return{t,parts:[...pa,'+',...pb,'=',s],answers,ans:answers.join(', '),cols:{a:pa,b:pb,s:String(s)},sol:`${a} + ${b} = ${s}`,qt:`šifra: ${pa.join('')} + ${pb.join('')} = ${s}`,hint:'Začni jednotkami – kolik musí být, aby na konci vyšlo '+(s%10)+'?',dig:true}}}
+  return null}
 // ---------- Hejného prostředí: šipky, pavučiny, součtové trojúhelníky ----------
 const MINUS='−',opTxt=o=>o.k==='+'?'+'+o.n:o.k==='-'?MINUS+o.n:o.k==='*'?'×'+o.n:':'+o.n;
 const opDo=(v,o)=>o.k==='+'?v+o.n:o.k==='-'?v-o.n:o.k==='*'?v*o.n:v/o.n;
@@ -793,6 +845,11 @@ function hejnyHTML(state){
     const m1=cell(G.m[0]),m2=cell(G.m[1]),last=slotBox(k++,state,'nd');
     const top=G.t!=null?`<span class="nd">${G.t}</span>`:last,b3=G.b[2]!=null?`<span class="nd">${G.b[2]}</span>`:last;
     return `<div class="pyr" id="eq"><div>${top}</div><div>${m1}${m2}</div><div><span class="nd">${G.b[0]}</span><span class="nd">${G.b[1]}</span>${b3}</div></div>`}
+  if(cur.t==='sousede'){let k=0;return `<div class="nrow" id="eq">${cur.parts.map(x=>x==='?'?slotBox(k++,state,'nd'):`<span class="nd">${x}</span>`).join('')}</div>`}
+  if(cur.t==='sifra'&&cur.cols){let k=0;const C=cur.cols,w=C.s.length,cell=x=>x==='?'?slotBox(k++,state,'nd'):`<span class="nd">${x}</span>`,pad=n=>'<span class="sp"></span>'.repeat(n);
+    return `<div class="col" id="eq" style="--w:${w+1}">${pad(w+1-C.a.length)}${C.a.map(cell).join('')}<span class="op">${C.op||'+'}</span>${pad(w-C.b.length)}${C.b.map(cell).join('')}<i class="ln"></i>${pad(1)}${C.s.split('').map(d=>`<span class="nd res">${d}</span>`).join('')}</div>`}
+  if(cur.t==='nctverec'){let k=0;const cell=(r,cls)=>r[0]!=null?`<span class="nd ${cls}">${r[0]}</span>`:slotBox(k++,state,'nd '+cls);const D=cur.sq.rd;
+    return `<div class="nsq" id="eq">${cell(D[0],'cr')}${cell(D[1],'sd')}${cell(D[2],'cr')}${cell(D[3],'sd')}<span class="ctr">×</span>${cell(D[4],'sd')}${cell(D[5],'cr')}${cell(D[6],'sd')}${cell(D[7],'cr')}</div>`}
   if(cur.t==='pavucina'){const W=cur.web,N=W.nodes;let k=0;
     const pos=[[160,40],[40,200],[280,200]],C=[160,130];
     const node=(x,y,v,big)=>{let s2,cls;if(v!=null){s2={v,c:'given'};}else{s2=slotState(k,state);k++}
@@ -875,9 +932,9 @@ function drawStage(state){
   const part=x=>x==='?'?box():x&&x.f?`<span class="fr"><span>${x.f[0]==='?'?box():esc(x.f[0])}</span><span>${x.f[1]==='?'?box():esc(x.f[1])}</span></span>`:`<span>${esc(x)}</span>`;
   const html=cur.parts.map(part).join('');
   const long=cur.parts.length>6||cur.parts.some(x=>typeof x==='string'&&x.length>4)||String(cur.answers[0]).length>3;
-  if(cur.t==='sipky'||cur.t==='pavucina'||cur.t==='pyramida'){st.innerHTML=`<div class="eqw">${hejnyHTML(state)}</div>`;return}
+  if(cur.t==='sipky'||cur.t==='pavucina'||cur.t==='pyramida'||cur.t==='nctverec'||cur.t==='sousede'||(cur.t==='sifra'&&cur.cols)){st.innerHTML=`<div class="eqw">${hejnyHTML(state)}</div>`;return}
   if(cur.t==='mulseq'){st.innerHTML=`<div class="safe"><div class="safehd">${SAFE_SVG}<span>TREZOR<small>ZADEJ KÓD</small></span></div><div class="lcd"><div class="eq grid" id="eq">${html}</div></div><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i></div>`;return}
-  st.innerHTML=`<div class="eqw">${cur.pic||''}<div class="eq num${cur.grid?' grid':long?' long':''}" id="eq">${html}</div></div>`;
+  st.innerHTML=`<div class="eqw">${cur.pic||''}<div class="eq num${cur.grid?' grid':long?' long':''}${cur.dig?' dig':''}${cur.sm?' sm':''}" id="eq">${html}</div></div>`;
 }
 function latSVG(){
   const L=cur.L,s=64,st=L.steps[L.i]||{},ext=L.R*s,x0=14+ext,y0=46,gw=L.C*s,gh=L.R*s,bw=48,bh=50;
@@ -1235,8 +1292,14 @@ const MIS={
   3:[MIX_M,{id:'lat',ic:'💎',n:'Indická loupež',d:'Indické násobení',f:['lattice'],pay:20},{id:'mul3',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a rovnice s násobením',f:['mul','missmul'],pay:14},{id:'div',ic:'💰',n:'Dělení kořisti',d:'Dělení, i se zbytkem',f:['div','divr'],pay:15},{id:'mul1d',ic:'🧠',n:'Násobení zpaměti',d:'Dvojciferné × jednociferné',f:['mul1d'],pay:16},{id:'ord',ic:'🚦',n:'Přednost v jízdě',d:'Násobení má přednost',f:['order'],pay:15},{id:'hej',ic:'🏁',n:'Honička po šipkách',d:'Šipky a pavučiny',f:['sipky','pavucina'],pay:15},{id:'pyr',ic:'🔺',n:'Pyramidy',d:'Součtové trojúhelníky',f:['pyramida'],pay:14},{id:'big3',ic:'🏙️',n:'Velké město',d:'Do 1000 a zaokrouhlování',f:['add1000','round10'],pay:14}],
   4:[MIX_M,{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:18},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:18},{id:'frac4',ic:'🍕',n:'Pizza gang',d:'Zlomky',f:['fracof','fracpic'],pay:17},{id:'r100',ic:'🎯',n:'Odhadce',d:'Zaokrouhlování na stovky',f:['round100'],pay:13},{id:'mul4',ic:'⚡',n:'Násobilkový sprint',d:'Násobilka a dělení',f:['mul','div'],pay:13}],
   5:[MIX_M,{id:'frac5',ic:'🍕',n:'Pizza gang',d:'Sčítání zlomků',f:['fracadd','fracpic'],pay:18},{id:'big5',ic:'🏙️',n:'Velké město',d:'Do 10 000',f:['add10000'],pay:16},{id:'mulbig',ic:'🏦',n:'Velký kšeft',d:'Násobení trojciferného čísla',f:['mulbig'],pay:18},{id:'div1d',ic:'💰',n:'Dělení zisku',d:'Dělení jednociferným číslem',f:['div1d'],pay:18}]};
+const M_ZNAK={id:'znak',ic:'🃏',n:'Falešné znaménko',d:'Které znaménko chybí',f:['znak'],pay:12,nw:1},M_TRIO={id:'trio',ic:'👬',n:'Tři kumpáni',d:'Sousedé – tři vedle sebe dají stejně',f:['sousede'],pay:13,nw:1},
+  M_KASA={id:'kasa',ic:'🔲',n:'Rohová kasa',d:'Násobilkové čtverce',f:['nctverec'],pay:15,nw:1},M_SIFRA={id:'sifra',ic:'🔐',n:'Šifra trezoru',d:'Skryté číslice',f:['sifra'],pay:17,nw:1},
+  M_DELBA={id:'delba',ic:'⚖️',n:'Dělba lupu',d:'Dvě neznámá čísla',f:['delba'],pay:15,nw:1},M_HLID={id:'hlidka',ic:'🕐',n:'Hlídka dokola',d:'Hodiny a opakování',f:['hlidka'],pay:14,nw:1};
+const MIS_NEW={1:[M_ZNAK,M_TRIO],2:[M_ZNAK,M_TRIO,M_KASA,M_DELBA,M_HLID],3:[M_TRIO,M_KASA,M_SIFRA,M_DELBA,M_HLID],4:[M_SIFRA,M_DELBA,M_HLID],5:[M_SIFRA,M_DELBA]};
+Object.keys(MIS_NEW).forEach(g=>MIS[g].push(...MIS_NEW[g]));
+const MIS_V='_v2',misOn=(M,sel)=>M.id==='mix'||!sel||sel.includes(M.id)||(M.nw&&!sel.includes(MIS_V));
 const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
-function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>M.id==='mix'||!sel||sel.includes(M.id))}
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel))}
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString('cs-CZ');
 
@@ -1577,6 +1640,23 @@ body.safe .pad .go{background:#2be38b;border:2px solid var(--edge0);color:#0f082
 .arr{display:flex;flex-direction:column;align-items:center;width:1.9em;color:var(--sun)}
 .arr i{font:900 .62em/1 'Barlow Condensed',sans-serif;font-style:normal;color:var(--sun);margin-bottom:2px}
 .arr svg{width:100%;height:.42em}
+.nsq{display:grid;grid-template-columns:repeat(3,auto);gap:10px;justify-content:center;align-items:center;font:900 clamp(28px,9vw,40px)/1 'Barlow Condensed',sans-serif}
+.nsq .nd{width:2.1em;height:1.5em;display:grid;place-items:center;border-radius:10px;background:#ffffff14;border:1.5px solid #ffffff29}
+.nsq .nd.cr{border-radius:50%;background:#ffd23f22;border-color:#ffd23f66}
+.nsq .box.nd{min-width:0;width:2.1em;height:1.5em}
+.nsq .ctr{display:grid;place-items:center;opacity:.35}
+.eq.dig{gap:2px}
+.nrow{display:flex;gap:6px;justify-content:center;font:900 clamp(26px,8vw,38px)/1 'Barlow Condensed',sans-serif}
+.nrow .nd{width:1.55em;height:1.5em;display:grid;place-items:center;border-radius:10px;background:#ffffff14;border:1.5px solid #ffffff29}
+.nrow .box.nd{min-width:0;width:1.55em;height:1.5em}
+.col{display:grid;grid-template-columns:repeat(var(--w),1.4em);gap:6px;justify-content:center;font:900 clamp(32px,10vw,46px)/1 'Barlow Condensed',sans-serif}
+.col .nd{height:1.4em;display:grid;place-items:center;border-radius:10px;background:#ffffff14;border:1.5px solid #ffffff29}
+.col .box.nd{min-width:0;width:auto;height:1.4em}.col .nd.res{background:none;border-color:transparent}
+.col .op{display:grid;place-items:center;grid-column:1;grid-row:2;opacity:.8}.col .ln{grid-column:1/-1;height:3px;background:#fff;border-radius:2px;opacity:.7}
+.eq.sm{font-size:clamp(26px,min(8.5vw,6dvh),44px);flex-wrap:wrap;white-space:normal;row-gap:12px;max-width:100%;padding:0 6px}
+.eq.sm .box{min-width:1.25em}
+.story{font:600 17px/1.35 system-ui,sans-serif;text-align:center;margin:0 auto 14px;max-width:420px;opacity:.95}
+.story b{color:#ffd23f}
 .pyr{display:flex;flex-direction:column;align-items:center;gap:10px;font:900 clamp(28px,9vw,40px)/1 'Barlow Condensed',sans-serif}
 .pyr>div{display:flex;gap:10px}
 .pyr .nd{width:2.3em;height:1.5em;display:grid;place-items:center;border-radius:10px;background:#ffffff14;border:1.5px solid #ffffff29}
