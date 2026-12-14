@@ -1409,7 +1409,6 @@ const curMisKey=()=>'pc_cm_'+kid;
 function curMisId(){const o=LS.get(curMisKey(),null);return o&&o.date===today()?o.id:'mix'}
 // ---------- zakázka týdne: divná a zásahová vozidla jsou zamčená, každé dítě má každý týden jednu zakázku ----------
 const ZAK={
-  car19:{ic:'🛵',n:'Důchodcovská jízda',d:'Rovnice – které číslo chybí',f:g=>['missing']},
   car18:{ic:'🌭',n:'Párková zakázka',d:'Násobilka po balíčcích',f:g=>g>=3?['mul','missmul']:g===2?['mul25','mulseq']:['add20','seq']},
   car17:{ic:'🍦',n:'Zmrzlinová zakázka',d:'Pavučiny naopak – střed chybí',f:g=>g>=3?['pavuc_hard','pavbar']:['pavuc_hard']},
   car21:{ic:'🍔',n:'Burgerová zakázka',d:'Pyramidy – vrstvy burgeru',f:g=>['pyramida']},
@@ -1425,7 +1424,7 @@ const ZAK_PAY=30;
 const vSpec=id=>!!ZAK[id],vUnl=id=>!ZAK[id]||vOwned('unlock_'+id),vAvail=v=>vUnl(v.id);
 function isoWeek(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-'+Math.ceil(((t-y)/864e5+1)/7)}
 function zakWeek(){if(!kid)return null;const wk=isoWeek(),K='pc_zak_'+kid;let o=LS.get(K,null);
-  if(!o||o.wk!==wk){const L=VEH.filter(v=>vSpec(v.id)&&!vUnl(v.id)).map(v=>v.id);if(!L.length)return null;
+  if(!o||o.wk!==wk||!ZAK[o.car]){const L=VEH.filter(v=>vSpec(v.id)&&!vUnl(v.id)).map(v=>v.id);if(!L.length)return null;
     let h=0;(kid+wk).split('').forEach(ch=>{h=(h*31+ch.charCodeAt(0))>>>0});o={wk,car:L[h%L.length]};LS.set(K,o)}
   const v=VEH.find(x=>x.id===o.car);if(!v)return null;return{wk,v,done:vUnl(v.id)}}
 function zakDaysLeft(){const d=new Date().getDay()||7;return 8-d}
@@ -1514,9 +1513,9 @@ let vWant='';
 function shopPaint(){const have=walBal();$('#s-wal').textContent=money(have);
   const firstLocked=VEH.findIndex(v=>!vOwned(v.id)&&vAvail(v)),zw=zakWeek();
   $('#vlist').innerHTML=VEH.map((v,i)=>{const own=vOwned(v.id),can=!own&&have>=vPrice(v),want=vWant===v.id;
-   if(!own&&!vAvail(v)){const mine=zw&&zw.v.id===v.id;return `<div class="vcard locked${mine?' zmine':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')"><span class="vlock">🔒</span></div><div class="vt"><b>${vName2(v)}</b><span class="vp">${money(v.p)}</span></div><div class="vslot"><span class="vlk">${mine?tl('🎯 TVOJE ZAKÁZKA','🎯 YOUR JOB'):tl('🔒 ZAKÁZKA','🔒 LOCKED')}</span></div></div>`}
-   return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}${!own&&i===firstLocked?hzBtn(v):''}</div>
-    <div class="vt"><b>${vName2(v)}</b><span class="vp">${vKeys(v.id)&&!own?'<s>'+money(v.p)+'</s> ':''}${money(vPrice(v))}</span></div><div class="vslot">${own?'':can?`<button type="button" class="btn vb" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:vKeys(v.id)?'<span class="vlk">🔑 −40 %</span>':''}</div></div>`}).join('')}
+   if(!own&&!vAvail(v)){const mine=zw&&zw.v.id===v.id;return `<div class="vcard locked${mine?' zmine':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')"><span class="zchip${mine?' mine':''}">${mine?tl('🎯 Tvoje zakázka','🎯 Your job'):tl('🔒 Zakázka','🔒 Locked')}</span></div><div class="vt"><b>${vName2(v)}</b></div><div class="vrow"><span class="vp">${money(v.p)}</span></div></div>`}
+   return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}${!own&&i===firstLocked?hzBtn(v):''}${vKeys(v.id)&&!own?'<span class="kchip">🔑 −40 %</span>':''}</div>
+    <div class="vt"><b>${vName2(v)}</b></div><div class="vrow"><span class="vp">${vKeys(v.id)&&!own?'<s>'+money(v.p)+'</s> ':''}${money(vPrice(v))}</span>${own?'':can?`<button type="button" class="vbuy" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:''}</div></div>`}).join('')}
 let shopFrom='home';function openShop(){shopFrom=screen==='profile'?'profile':'home';vWant='';$('#s-msg').textContent='';show('shop');shopPaint();walLoad(kid);ev('autosalon')}
 $('#shop-open').onclick=openShop;$('#sback').onclick=()=>{if(shopFrom==='profile'){openProfile()}else{show('home');renderHome()}};
 function vConfirm(id){const v=VEH.find(x=>x.id===id);if(!v)return;const have=walBal();vWant=id;
@@ -2067,6 +2066,18 @@ body.tzon #pback{visibility:hidden}
 #vlist .vt{flex-direction:column;align-items:flex-start;gap:4px}#vlist .vt b{line-height:1.05;min-height:2.1em;word-break:break-word}
 #vlist .vslot{display:flex;align-items:center;justify-content:center;height:46px}#vlist .vslot .vb{width:100%;margin:0}
 .vlk{font:400 15px Anton,Impact,sans-serif;letter-spacing:.04em;color:#ffd23f;text-align:center}.vcard.locked .vlk{color:#ffffffaa}.vcard.zmine .vlk{color:#ffd23f}
+
+#vlist .vcard{grid-template-rows:auto auto 34px!important;gap:6px}
+#vlist .vslot{display:none}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:6px;height:34px;padding:0 2px}
+.vrow .vp{font:400 18px/1 Anton,Impact,sans-serif;color:#2be38a}.vcard.locked .vrow .vp{color:#ffffff88}
+.vbuy{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:999px;border:2px solid #0f0820;background:linear-gradient(90deg,#ff2e88,#ffb347);color:#0f0820;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 3px 0 #0f0820;cursor:pointer}
+.vbuy:active{transform:translateY(2px);box-shadow:0 1px 0 #0f0820}
+.zchip,.kchip{position:absolute;bottom:6px;padding:6px 10px;border-radius:999px;border:2px solid #0f0820;font:400 13px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 3px 0 #0f0820}
+.zchip{right:6px;background:#2a1840;color:#ffffffcc;border-color:#ffffff55}.zchip.mine{background:#ffd23f;color:#0f0820;border-color:#0f0820}
+.kchip{left:6px;background:#ffd23f;color:#0f0820}
+.vcard.locked .vimg{filter:none!important}.vcard.locked .vimg::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#0f0820a6}
+.vcard.zmine .vimg::before{background:#0f082055}
 </style>
 </body>
 </html>
