@@ -1444,9 +1444,8 @@ let vWant='';
 function shopPaint(){const have=walBal();$('#s-wal').textContent=money(have);
   const firstLocked=VEH.findIndex(v=>!vOwned(v.id));
   $('#vlist').innerHTML=VEH.map((v,i)=>{const own=vOwned(v.id),can=!own&&have>=vPrice(v),want=vWant===v.id;
-   return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}</div>
+   return `<div class="vcard${own?' own':''}${can?' can':''}${want?' want':''}" data-v="${v.id}"><div class="vimg" style="background-image:url('${vImg(v)}')">${own?'<span class="stamp">'+tl('V GARÁŽI','IN GARAGE')+'</span>':''}${!own&&i===firstLocked?hzBtn(v):''}</div>
     <div class="vt"><b>${esc(vName(v))}</b><span class="vp">${vKeys(v.id)&&!own?'<s>'+money(v.p)+'</s> ':''}${money(vPrice(v))}</span></div>${vKeys(v.id)&&!own?'<div class="vkeys">🔑 '+tl('Máš ukradené klíčky – sleva 40 %','You stole the keys – 40 % off')+'</div>':''}
-    ${!own&&i===firstLocked?hzBtn(v):''}
     ${own?'':can?`<button type="button" class="btn vb" data-pick="${v.id}">${tl('Koupit','Buy')}</button>`:`<div class="vneed">${tl('Chybí ti','You need')} <b>${money(vPrice(v)-have)}</b>${i===firstLocked?'':''}</div>`}</div>`}).join('')}
 let shopFrom='home';function openShop(){shopFrom=screen==='profile'?'profile':'home';vWant='';$('#s-msg').textContent='';show('shop');shopPaint();walLoad(kid);ev('autosalon')}
 $('#shop-open').onclick=openShop;$('#sback').onclick=()=>{if(shopFrom==='profile'){openProfile()}else{show('home');renderHome()}};
@@ -1481,15 +1480,17 @@ function renderHomeShop(){const h=$('#shop-hint');if(!h)return;const have=walBal
 /* ---------- krádež auta: 10 příkladů z toho, co dítěti nejde ---------- */
 let HZ=null;const HZK=()=>'pc_hz_'+kid,hzUsed=()=>LS.get(HZK(),'')===today();
 function hzBtn(v){if(vKeys(v.id))return '';const top=HZ_TOP.includes(v.id);
-  if(hzUsed())return `<div class="vneed hzwait">🕶️ ${tl('Další pokus o krádež zítra','Next heist attempt tomorrow')}</div>`;
-  return `<button type="button" class="btn ghost hzb" data-steal="${v.id}">🕶️ ${top?tl('Ukrást klíčky','Steal the keys'):tl('Ukrást','Steal it')}</button>`}
-function hzWeak(){const rows=[];Object.values(sessions).forEach(s=>{if(s.kid===kid)rows.push(...s.problems)});
+  if(hzUsed())return `<span class="hzchip off">🕶️ ${tl('Krádež zítra','Heist tomorrow')}</span>`;
+  return `<button type="button" class="hzchip" data-steal="${v.id}">🕶️ ${top?tl('Ukrást klíčky','Steal keys'):tl('Ukrást','Steal')}</button>`}
+let HZW=null;function hzWeakLocal(){const rows=[];Object.values(sessions).forEach(s=>{if(s.kid===kid)rows.push(...s.problems)});
   const cut=new Date(Date.now()-30*864e5).toISOString().slice(0,10),st={};
   rows.filter(p=>p.date>=cut&&p.t&&p.t!=='mulseq').forEach(p=>{const o=st[p.t]||(st[p.t]={n:0,bad:0});o.n++;if(!p.ok)o.bad++});
   let L=Object.entries(st).filter(([t,o])=>o.bad>0).sort((x,y)=>(y[1].bad*(y[1].bad/y[1].n))-(x[1].bad*(x[1].bad/x[1].n))).map(x=>x[0]).slice(0,3);
   if(L.length<3){const m=cfg(kid).mix||{};Object.keys(m).filter(t=>+m[t]>0&&t!=='mulseq'&&!L.includes(t)).sort(()=>Math.random()-.5).forEach(t=>{if(L.length<3)L.push(t)})}
   if(!L.length)L=['add'];return L}
-function hzIntro(id){const v=VEH.find(x=>x.id===id);if(!v)return;const W=hzWeak(),top=HZ_TOP.includes(id);
+function hzWeak(){if(HZW&&HZW.kid===kid&&HZW.list.length){const L=HZW.list.map(o=>o.t).filter(t=>SKILLS[t]).slice(0,3);if(L.length>=3)return L;const F=hzWeakLocal().filter(t=>!L.includes(t));return L.concat(F).slice(0,3)}return hzWeakLocal()}
+function hzIntro(id){if(hasGS()&&!(HZW&&HZW.kid===kid)){const k=kid;google.script.run.withSuccessHandler(r=>{HZW={kid:k,list:Array.isArray(r)?r:[]};hzIntro2(id)}).withFailureHandler(()=>{HZW={kid:k,list:[]};hzIntro2(id)}).weakTypes(k,FAM_T);return}hzIntro2(id)}
+function hzIntro2(id){const v=VEH.find(x=>x.id===id);if(!v)return;const W=hzWeak(),top=HZ_TOP.includes(id);
   const d=document.createElement('div');d.className='vsheet';d.id='vsheet';
   d.innerHTML=`<div class="vsin hzin" role="dialog" aria-modal="true"><i class="hzk">🕶️ ${tl('AKCE: KRÁDEŽ','JOB: HEIST')}</i><img src="${vImg(v)}" alt=""><b class="vsn">${esc(vName(v))}</b>
    <p class="hzt">${top?tl('Tohle je moc hlídané auto. Když to zvládneš, ukradneš klíčky a auto pak koupíš o 40 % levněji.','This one is heavily guarded. Pull it off and you steal the keys – then the ride costs 40 % less.'):tl('Když to zvládneš, auto je tvoje zadarmo.','Pull it off and the ride is yours for free.')}</p>
@@ -1959,6 +1960,9 @@ body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 .hzk{justify-self:center;font:italic 800 15px Barlow,sans-serif;color:#ffd23f;letter-spacing:.06em}.hzin img{width:44%}
 .hzt{margin:0;text-align:center;font:500 15px/1.4 Barlow,sans-serif;color:#efe8ff}.hzw{font:500 14px/1.4 Barlow,sans-serif;color:#d9ccff}.hzw b{color:#fff}
 .hzm{font:400 18px/1 Anton,Impact,sans-serif;letter-spacing:.04em;color:#ffd23f}
+
+.hzchip{position:absolute;right:6px;bottom:6px;padding:6px 10px;border-radius:999px;border:2px solid #0f0820;background:#ffd23f;color:#0f0820;font:400 14px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 3px 0 #0f0820;cursor:pointer}
+.hzchip:active{transform:translateY(2px);box-shadow:0 1px 0 #0f0820}.hzchip.off{background:#2a1840e6;color:#ffd23fcc;border-color:#ffd23f66;box-shadow:none;cursor:default}
 </style>
 </body>
 </html>
