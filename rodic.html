@@ -412,11 +412,13 @@ let WALL={};const misOpen={};
 function misCard(k,c){const g=c.grade||KIDS[k].grade||2,all=misAll(g),sel=Array.isArray(c.missions)&&c.missions.length?c.missions:null,dly=c.daily||'',auto=misDaily(g,c),w=WALL[k];
   return `<details class="more mis" data-mo="${k}"${misOpen[k]?' open':''}><summary>Mise a lup${w?` <span class="mute">(${money(w.bal)} v sejfu)</span>`:''}</summary>
   <p class="small mute" style="margin:0 0 8px">Zaškrtnuté mise dítě uvidí na nástěnce. Každá mise má zaměření (4 ze 6 příkladů), zbytek doplní úlohy z katalogu níž. Mise dne vyplácí dvojnásobek – nastavte ji na to, co potřebuje trénovat.</p>
-  <div class="mrows">${all.map(M=>{const on=misOn(M,sel),ok=misOk(M,c);return `<div class="mrow${ok?'':' moff'}"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}${M.nw?' <span class="nwb">nové</span>':''}</b><small>${esc(M.d)} · ${money(M.pay)}${ok?'':' · <em>nezobrazí se – zapněte v katalogu úlohu '+esc((M.f||[]).map(t=>TL[t]||t).join(', '))+'</em>'}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
+  <div class="mrows">${all.map(M=>{const on=misOn(M,sel),ok=misOk(M,c);return `<div class="mrow${ok?'':' moff'}"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}${M.nw?' <span class="nwb">nové</span>':''}</b><small>${esc(M.d)} · ${money(M.pay)}${ok?'':' · <em>🧩 bonusová výzva mimo látku ('+esc((M.f||[]).map(t=>TL[t]||t).join(', '))+')</em>'}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
+  <label class="dly auto chset"><input type="checkbox" data-chk="${k}" ${c.challenges===false?'':'checked'}> 🧩 Bonusové výzvy mimo látku (max 2 denně, bez policie a bez zabavení lupu)</label>
   <label class="dly auto"><input type="radio" name="dly-${k}" data-dk="${k}" value="" ${!dly?'checked':''}> Mise dne se střídá sama${!dly?' (dnes: '+esc((all.find(M=>M.id===auto)||MIX_M).n)+')':''}</label>
   <p class="small mute" id="ms-${k}" style="margin:6px 0 0">${w?'V sejfu '+money(w.bal)+(w.today?' · dnes vydělal '+money(w.today):''):''}</p></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mo)misOpen[d.dataset.mo]=d.open},true);
-document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.mk||t.dataset.dk;if(!k)return;
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.chk){const k=t.dataset.chk,o=Object.assign({},configs[k]||{},{challenges:t.checked});const msg=document.getElementById('ms-'+k);if(msg)msg.textContent='Ukládám…';try{await run('saveConfig',T,k,JSON.stringify(o));configs[k]=o;if(msg)msg.textContent='Uloženo.'}catch(er){if(msg)msg.textContent='Uložení se nepodařilo, zkuste to znovu.'}return}
+  const k=t.dataset.mk||t.dataset.dk;if(!k)return;
   const ids=[...document.querySelectorAll(`input[data-mk="${k}"]`)].filter(x=>x.checked).map(x=>x.dataset.mid);
   const r=document.querySelector(`input[data-dk="${k}"]:checked`),daily=r?r.value:'';if(daily&&!ids.includes(daily))ids.push(daily);ids.push(MIS_V);
   const o=Object.assign({},configs[k]||{},{missions:ids,daily});const msg=document.getElementById('ms-'+k);if(msg)msg.textContent='Ukládám…';
@@ -578,7 +580,7 @@ table.cat:not(.all) tr.xg{display:none}
 #kids .ktab.on b{color:#120a22}#kids .ktab.on i{background:#120a2233;color:#120a22}#kids .ktab.on i.z{background:#120a221f;color:#120a22b0}
 #kids .ktab.on .av{box-shadow:0 0 0 2px #120a2255}
 #kids .ktabs+.kcard,#kids .ktabs~.kcard{margin-top:0;border-top:6px solid var(--k);border-top-left-radius:0}
-.mrow.moff .mn b,.mrow.moff .mi{opacity:.45}.mrow.moff em{font-style:normal;color:#ffb347}
+.mrow.moff em{font-style:normal;color:#19e3ff}.chset{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
 </style>
 </body>
 </html>

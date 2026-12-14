@@ -932,7 +932,7 @@ function latt(A,B){
 let queue=[],cur=null,typed='',tries=0,t0=0,locked=false,extra=0,free=false;
 const START=6,MAXW=10,JAIL=3,RIDE=0;let rideW=0,rideN=0;
 // počet chyb u příkladu (max 2 se počítají do hvězd)
-const missOf=p=>{if(p.ok)return 0;const g=p.given,k=Array.isArray(g)?g.length:(g?String(g).split(',').length:0);return Math.min(2,Math.max(1,k))};
+const missOf=p=>{if(p.ok||p.ch)return 0;const g=p.given,k=Array.isArray(g)?g.length:(g?String(g).split(',').length:0);return Math.min(2,Math.max(1,k))};
 // přehraje dnešní příklady: start na 3 ★ (6 půlek), správně −½, chyba +½ (max +1 ★ na příklad),
 // na nule je mise splněná a začíná další; na 5 ★ BUSTED = cela, ven po 3 správných za sebou (pak zpět na 3 ★)
 function mission(problems){let w=START,n=0,done=0,errs=0,clean=0,last=null,busts=0,mb=0;
@@ -965,7 +965,7 @@ function nextProblem(){
 // příklad se vrátí za chvíli (napodruhé chybný nebo při zatčení)
 function requeue(){if(cur&&cur.src&&!cur.redo)queue.splice(Math.min(2,queue.length),0,{redo:cur.src})}
 function padMode(){document.body.classList.toggle('safe',!!cur&&cur.t==='mulseq');const ch=cur&&cur.choices;$('#pad').hidden=!!ch;const cp=$('#cpad');cp.classList.toggle('few',!!ch&&ch.length<3);cp.hidden=!ch;if(ch)cp.innerHTML=ch.map(x=>`<button data-c="${esc(x)}">${esc(x)}</button>`).join('')}
-function hud(bump){if(HZ){hzHud();return}if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell)w=Math.min(MAXW,w+Math.min(2,cur.miss));if(cur&&cur.rec&&cur.prev&&m.done>cur.prev.done)w=0;
+function hud(bump){if(HZ){hzHud();return}if(TZ){tzHud();return}if(PG){pgHud();return}const s=todaySess(),m=mission(s.problems);let w=m.w;if(cur&&cur.miss&&!cur.rec&&!m.cell&&!(!free&&isCh(curMisId())))w=Math.min(MAXW,w+Math.min(2,cur.miss));if(cur&&cur.rec&&cur.prev&&m.done>cur.prev.done)w=0;
   const el=$('#pstars');el.innerHTML=starsHTML(w);if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   $('#pcnt').textContent=cntTxt(m,cur&&!cur.rec?1:0)}
 function stones(){hud()}
@@ -1069,10 +1069,11 @@ function showBust(mode,given,ws){
   const w=mode==='retry'?Math.min(MAXW,m.w+Math.min(2,cur.miss)):m.w;
   b.classList.toggle('warn',mode==='retry'||mode==='reveal');
   $('#bst-c').textContent=cntTxt(m,mode==='retry'?1:0);$('#bst-s').innerHTML=starsHTML(w);
-  const T={retry:['Policie se blíží!','PLUS PŮL HVĚZDY – ALE MŮŽEŠ TO OPRAVIT','Zkus to znovu','Zkusit znovu'],
+  const T=({retry:['Policie se blíží!','PLUS PŮL HVĚZDY – ALE MŮŽEŠ TO OPRAVIT','Zkus to znovu','Zkusit znovu'],
     reveal:['Policie se blíží!','DALŠÍ PŮL HVĚZDY','Tenhle příklad ti za chvíli vrátíme.','Jedu dál'],
     busted:['Busted','5 HVĚZD – MATEMATICKÁ POLICIE TĚ MÁ!','Jsi v cele. Uteč: '+JAIL+' správně za sebou a jsi zpátky na 3 hvězdách. Tenhle příklad se ti vrátí.','Utéct z cely'],
-    cell:['Zpátky do cely',tl('SÉRIE OD ZAČÁTKU – 0 ZE '+JAIL,'STREAK RESET – 0 OF '+JAIL),tl('Příklad se ti za chvíli vrátí. Teď '+JAIL+' správně za sebou!','The problem will come back in a moment. Now '+JAIL+' correct in a row!'),'Jedu dál']}[mode];
+    cell:['Zpátky do cely',tl('SÉRIE OD ZAČÁTKU – 0 ZE '+JAIL,'STREAK RESET – 0 OF '+JAIL),tl('Příklad se ti za chvíli vrátí. Teď '+JAIL+' správně za sebou!','The problem will come back in a moment. Now '+JAIL+' correct in a row!'),'Jedu dál']})[mode].slice();
+  if(!free&&isCh(curMisId())&&(mode==='retry'||mode==='reveal')){T[0]=tl('Vedle!','Missed!');T[1]=tl('🧩 VÝZVA – POLICIE SI NEVŠIMLA','🧩 CHALLENGE – NO COPS');}
   $('#bst-t').textContent=T[0];$('#bst-l').textContent=T[1];$('#bst-n').textContent=mode==='retry'?'':T[2];$('#bst-go').textContent=T[3];
   const showAns=mode!=='retry';$('#bst-ql').hidden=!showAns;$('#bst-q').hidden=!showAns;if(showAns)$('#bst-q').innerHTML=solvedHTML();
   $('#bst-y').textContent=given;$('#bst-yw').hidden=given===''||given==null;
@@ -1101,7 +1102,7 @@ function check(){
   if(PG){beep(0);const eq0=$('#eq');if(eq0)eq0.classList.add('shake');pgAnswer(false,String(v));return}
   const ws=cur.si;cur.given.push(v);tries++;cur.miss++;beep(0);bust();drawStage('no');const eq=$('#eq');if(eq){eq.classList.add('shake');requestAnimationFrame(()=>eq.querySelectorAll('.box.act').forEach(b=>b.classList.add('fade')))}
   const m=mission(todaySess().problems),reveal=()=>{while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}};
-  let mode=m.cell?'cell':m.w+Math.min(2,cur.miss)>=MAXW?'busted':cur.miss>=2?'reveal':'retry';
+  const chm=!free&&isCh(curMisId());let mode=m.cell?'cell':!chm&&m.w+Math.min(2,cur.miss)>=MAXW?'busted':cur.miss>=2?'reveal':'retry';
   typed='';
   if(mode!=='retry'){reveal();requeue();record(false)}
   setTimeout(()=>{if(!cur)return;showBust(mode,String(v),ws)},650);
@@ -1128,9 +1129,9 @@ function checkLat(v){
   },750);
 }
 function record(ok){
-  cur.prev=mission(todaySess().problems);cur.prevW=cur.prev.w+(cur.miss&&!cur.prev.cell?Math.min(2,cur.miss):0);if(cur.prevW>MAXW)cur.prevW=MAXW;
+  cur.prev=mission(todaySess().problems);cur.prevW=cur.prev.w+(cur.miss&&!cur.prev.cell&&!(!free&&isCh(curMisId()))?Math.min(2,cur.miss):0);if(cur.prevW>MAXW)cur.prevW=MAXW;
   const p={id:kid+'_'+Date.now()+'_'+R(100,999),kid,date:today(),t:cur.t,q:qText(cur),ans:cur.ans,given:cur.given,ok,ms:Date.now()-t0,at:Date.now(),target:10};
-  p.lm=cur.t==='lattice'?cur.L.miss:null;
+  p.lm=cur.t==='lattice'?cur.L.miss:null;if(!free&&isCh(curMisId()))p.ch=1;
   cur.rec=true;cur.lastOk=ok;weakUpdate(cur,ok);pending.push(p);LS.set('pc_pending',pending);rebuild(kid);hud(true);flush();
 }
 document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('click',()=>key(b.dataset.k)));
@@ -1189,7 +1190,7 @@ function renderHome(){setTimeout(()=>{try{renderHomeShop()}catch(e){}},0);
   const c=cfg(kid),s=todaySess(),m=mission(s.problems),kd=kidDays(kid),dm={};kd.forEach(d=>dm[d.date]=d);
   document.documentElement.style.setProperty('--acc',c.color);
   $('#s-home').classList.toggle('after',m.done>0);
-  {const md=mdGet(),bl=misList(c.grade,c).filter(M=>M.id!=='mix'),all=bl.length&&bl.every(M=>md.c[M.id]);
+  {const md=mdGet(),bl=misList(c.grade,c).filter(M=>M.id!=='mix'&&!M.ch),all=bl.length&&bl.every(M=>md.c[M.id]);
    const st=m.cell?'cell':m.n>0?(m.w>=8?'hot':'chase'):all?'clean':'';
    ['chase','hot','cell','clean'].forEach(n=>$('#s-home').classList.toggle('st-'+n,n===st))}
   $('#hello').textContent=tl('Ahoj, '+c.voc+'!','Hi, '+c.name+'!');
@@ -1364,8 +1365,12 @@ Object.keys(MIS_NEW).forEach(g=>MIS[g].push(...MIS_NEW[g]));
 const MIS_V='_v2',misOn=(M,sel)=>M.id==='mix'||!sel||sel.includes(M.id)||(M.nw&&!sel.includes(MIS_V));
 const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
 const misF=(M,c)=>(M.f||[]).filter(t=>+((c&&c.mix)||{})[t]>0);
-function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel)&&(M.id==='mix'||!M.f||!M.f.length||!c||!c.mix||misF(M,c).length))}
-function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
+const misOk=(M,c)=>M.id==='mix'||!M.f||!M.f.length||!c||!c.mix||misF(M,c).length>0;
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null,on=all.filter(M=>misOn(M,sel)),L=on.filter(M=>misOk(M,c));
+  if(c&&c.challenges===false)return L;const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),C=on.filter(M=>!misOk(M,c));
+  const pick=C.length<=2?C:[C[doy%C.length],C[(doy+1)%C.length]];return L.concat(pick.map(M=>Object.assign({},M,{ch:1})))}
+const isCh=id=>{const c=cfg(kid);return misList(c.grade,c).some(M=>M.id===id&&M.ch)};
+function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix'&&!M.ch);if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString(window.LG==='en'?'en-US':'cs-CZ');
 
 // ---------- mise, lup a trezor ----------
@@ -1375,7 +1380,7 @@ function misById(id){const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)|
 function mdGet(){const o=LS.get('pc_md_'+kid,null);return o&&o.date===today()?o:{date:today(),c:{}}}
 function payOf(M,daily){return daily?M.pay*2:M.pay}
 function deckOf(mix,skip){const L=[];ORDER.forEach(t=>{if(t==='mulseq'||(skip&&skip.includes(t)))return;for(let i=0;i<(+mix[t]||0);i++)L.push(t)});for(let i=L.length-1;i>0;i--){const j=R(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}
-function planMis(id,n){const c=cfg(kid),M0=misById(id),out=[];const M=Object.assign({},M0,{f:misF(M0,c)});
+function planMis(id,n){const c=cfg(kid),M0=misById(id),out=[];const M=Object.assign({},M0,{f:isCh(id)?(M0.f||[]):misF(M0,c)});
   if(!M.f.length){let d=[];for(let i=0;i<n;i++){if(!d.length)d=deckOf(c.mix);out.push(d.shift()||'add')}return out}
   let d=[];for(let i=0;i<n;i++){if(i%3===2){if(!d.length)d=deckOf(c.mix,M.f);if(d.length){out.push(d.shift());continue}}out.push(M.f[R(0,M.f.length-1)])}return out}
 // peněženka: lokálně + server (list „lup“)
@@ -1393,8 +1398,8 @@ addEventListener('online',walFlush);
 // nástěnka
 function openBoard(){ev('nastenka');const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
   $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,isD),used=M.id!=='mix'&&cnt>0;
-    return `<button type="button" class="mcard${isD?' dly':''}${used?' used':''}" data-m="${M.id}"${used?' disabled aria-label="'+esc(M.n)+' – dnes splněno"':''}>${isD&&!used?'<span class="mtag">MISE DNE ×2</span>':''}${used?'<span class="stamp">SPLNĚNO</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${M.id==='mix'?'<i>Volná jízda – můžeš pořád'+(cnt?' · dnes '+cnt+'×':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>${used?'dnes hotovo':'do trezoru'}</small></span></button>`}).join('');
-  const nd=L.filter(M=>M.id!=='mix'),dn=nd.filter(M=>md.c[M.id]).length;$('#b-prog').textContent=nd.length?(dn>=nd.length?'Nástěnka vyloupená! Zítra bude zase plná – a Myšmaš jede pořád.':'Dnes splněno '+dn+' z '+nd.length+' misí. Zítra se nástěnka obnoví.'):''}
+    return `<button type="button" class="mcard${isD?' dly':''}${M.ch?' ch':''}${used?' used':''}" data-m="${M.id}"${used?' disabled aria-label="'+esc(M.n)+' – dnes splněno"':''}>${isD&&!used?'<span class="mtag">MISE DNE ×2</span>':''}${M.ch&&!used?'<span class="mtag chtag">🧩 '+tl('VÝZVA · MIMO LÁTKU','CHALLENGE · NOT IN CLASS YET')+'</span>':''}${used?'<span class="stamp">SPLNĚNO</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${M.id==='mix'?'<i>Volná jízda – můžeš pořád'+(cnt?' · dnes '+cnt+'×':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>${used?'dnes hotovo':'do trezoru'}</small></span></button>`}).join('');
+  const nd=L.filter(M=>M.id!=='mix'&&!M.ch),dn=nd.filter(M=>md.c[M.id]).length;$('#b-prog').textContent=nd.length?(dn>=nd.length?'Nástěnka vyloupená! Zítra bude zase plná – a Myšmaš jede pořád.':'Dnes splněno '+dn+' z '+nd.length+' misí. Zítra se nástěnka obnoví.'):''}
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(b&&!b.disabled)startPlay(b.dataset.m)});
 $('#bback').onclick=()=>{show('home');renderHome()};
 // lup po misi → trezor nebo rovnou do sejfu
@@ -1964,6 +1969,9 @@ body.safe .lcd .eq.grid .box{height:clamp(34px,5dvh,44px);min-height:0}
 
 .hzchip{position:absolute;right:6px;bottom:6px;padding:6px 10px;border-radius:999px;border:2px solid #0f0820;background:#ffd23f;color:#0f0820;font:400 14px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 3px 0 #0f0820;cursor:pointer}
 .hzchip:active{transform:translateY(2px);box-shadow:0 1px 0 #0f0820}.hzchip.off{background:#2a1840e6;color:#ffd23fcc;border-color:#ffd23f66;box-shadow:none;cursor:default}
+
+.mcard.ch{border-color:#19e3ff;background:linear-gradient(135deg,#123a4a,#1e1233 70%);box-shadow:0 4px 0 #0f0820,0 0 14px #19e3ff40}
+.mtag.chtag{background:#19e3ff;color:#0f0820}:root:not([lang=en]) .mcard.ch .mpay small::after{content:' · bez policie'}
 </style>
 </body>
 </html>
