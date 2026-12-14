@@ -1363,7 +1363,8 @@ const MIS_NEW={1:[M_ZNAK,M_TRIO],2:[M_ZNAK,M_TRIO,M_KASA,M_DELBA,M_HLID],3:[M_TR
 Object.keys(MIS_NEW).forEach(g=>MIS[g].push(...MIS_NEW[g]));
 const MIS_V='_v2',misOn=(M,sel)=>M.id==='mix'||!sel||sel.includes(M.id)||(M.nw&&!sel.includes(MIS_V));
 const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
-function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel))}
+const misF=(M,c)=>(M.f||[]).filter(t=>+((c&&c.mix)||{})[t]>0);
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel)&&(M.id==='mix'||!M.f||!M.f.length||!c||!c.mix||misF(M,c).length))}
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString(window.LG==='en'?'en-US':'cs-CZ');
 
@@ -1374,7 +1375,7 @@ function misById(id){const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)|
 function mdGet(){const o=LS.get('pc_md_'+kid,null);return o&&o.date===today()?o:{date:today(),c:{}}}
 function payOf(M,daily){return daily?M.pay*2:M.pay}
 function deckOf(mix,skip){const L=[];ORDER.forEach(t=>{if(t==='mulseq'||(skip&&skip.includes(t)))return;for(let i=0;i<(+mix[t]||0);i++)L.push(t)});for(let i=L.length-1;i>0;i--){const j=R(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}
-function planMis(id,n){const c=cfg(kid),M=misById(id),out=[];
+function planMis(id,n){const c=cfg(kid),M0=misById(id),out=[];const M=Object.assign({},M0,{f:misF(M0,c)});
   if(!M.f.length){let d=[];for(let i=0;i<n;i++){if(!d.length)d=deckOf(c.mix);out.push(d.shift()||'add')}return out}
   let d=[];for(let i=0;i<n;i++){if(i%3===2){if(!d.length)d=deckOf(c.mix,M.f);if(d.length){out.push(d.shift());continue}}out.push(M.f[R(0,M.f.length-1)])}return out}
 // peněženka: lokálně + server (list „lup“)

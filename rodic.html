@@ -403,7 +403,8 @@ const MIS_NEW={1:[M_ZNAK,M_TRIO],2:[M_ZNAK,M_TRIO,M_KASA,M_DELBA,M_HLID],3:[M_TR
 Object.keys(MIS_NEW).forEach(g=>MIS[g].push(...MIS_NEW[g]));
 const MIS_V='_v2',misOn=(M,sel)=>M.id==='mix'||!sel||sel.includes(M.id)||(M.nw&&!sel.includes(MIS_V));
 const misAll=g=>MIS[Math.max(1,Math.min(5,+g||2))];
-function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel))}
+const misF=(M,c)=>(M.f||[]).filter(t=>+((c&&c.mix)||{})[t]>0),misOk=(M,c)=>M.id==='mix'||!M.f||!M.f.length||!c||!c.mix||misF(M,c).length>0;
+function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.missions.length?c.missions:null;return all.filter(M=>misOn(M,sel)&&misOk(M,c))}
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString(window.LG==='en'?'en-US':'cs-CZ');
 
@@ -411,7 +412,7 @@ let WALL={};const misOpen={};
 function misCard(k,c){const g=c.grade||KIDS[k].grade||2,all=misAll(g),sel=Array.isArray(c.missions)&&c.missions.length?c.missions:null,dly=c.daily||'',auto=misDaily(g,c),w=WALL[k];
   return `<details class="more mis" data-mo="${k}"${misOpen[k]?' open':''}><summary>Mise a lup${w?` <span class="mute">(${money(w.bal)} v sejfu)</span>`:''}</summary>
   <p class="small mute" style="margin:0 0 8px">Zaškrtnuté mise dítě uvidí na nástěnce. Každá mise má zaměření (4 ze 6 příkladů), zbytek doplní úlohy z katalogu níž. Mise dne vyplácí dvojnásobek – nastavte ji na to, co potřebuje trénovat.</p>
-  <div class="mrows">${all.map(M=>{const on=misOn(M,sel);return `<div class="mrow"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}${M.nw?' <span class="nwb">nové</span>':''}</b><small>${esc(M.d)} · ${money(M.pay)}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
+  <div class="mrows">${all.map(M=>{const on=misOn(M,sel),ok=misOk(M,c);return `<div class="mrow${ok?'':' moff'}"><label class="tog" style="--k:${c.color}"><input type="checkbox" data-mk="${k}" data-mid="${M.id}" ${on?'checked':''} ${M.id==='mix'?'disabled':''} aria-label="${esc(M.n)}"><span></span></label><span class="mi" aria-hidden="true">${M.ic}</span><span class="mn"><b>${esc(M.n)}${M.nw?' <span class="nwb">nové</span>':''}</b><small>${esc(M.d)} · ${money(M.pay)}${ok?'':' · <em>nezobrazí se – zapněte v katalogu úlohu '+esc((M.f||[]).map(t=>TL[t]||t).join(', '))+'</em>'}</small></span>${M.id==='mix'?'':`<label class="dly" title="Mise dne"><input type="radio" name="dly-${k}" data-dk="${k}" value="${M.id}" ${dly===M.id?'checked':''}>★ dne</label>`}</div>`}).join('')}</div>
   <label class="dly auto"><input type="radio" name="dly-${k}" data-dk="${k}" value="" ${!dly?'checked':''}> Mise dne se střídá sama${!dly?' (dnes: '+esc((all.find(M=>M.id===auto)||MIX_M).n)+')':''}</label>
   <p class="small mute" id="ms-${k}" style="margin:6px 0 0">${w?'V sejfu '+money(w.bal)+(w.today?' · dnes vydělal '+money(w.today):''):''}</p></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mo)misOpen[d.dataset.mo]=d.open},true);
@@ -577,6 +578,7 @@ table.cat:not(.all) tr.xg{display:none}
 #kids .ktab.on b{color:#120a22}#kids .ktab.on i{background:#120a2233;color:#120a22}#kids .ktab.on i.z{background:#120a221f;color:#120a22b0}
 #kids .ktab.on .av{box-shadow:0 0 0 2px #120a2255}
 #kids .ktabs+.kcard,#kids .ktabs~.kcard{margin-top:0;border-top:6px solid var(--k);border-top-left-radius:0}
+.mrow.moff .mn b,.mrow.moff .mi{opacity:.45}.mrow.moff em{font-style:normal;color:#ffb347}
 </style>
 </body>
 </html>
