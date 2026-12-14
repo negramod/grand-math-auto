@@ -1493,8 +1493,8 @@ function hzIntro(id){if(hasGS()&&!(HZW&&HZW.kid===kid)){const k=kid;google.scrip
 function hzIntro2(id){const v=VEH.find(x=>x.id===id);if(!v)return;const W=hzWeak(),top=HZ_TOP.includes(id);
   const d=document.createElement('div');d.className='vsheet';d.id='vsheet';
   d.innerHTML=`<div class="vsin hzin" role="dialog" aria-modal="true"><i class="hzk">🕶️ ${tl('AKCE: KRÁDEŽ','JOB: HEIST')}</i><img src="${vImg(v)}" alt=""><b class="vsn">${esc(vName(v))}</b>
-   <p class="hzt">${top?tl('Tohle je moc hlídané auto. Když to zvládneš, ukradneš klíčky a auto pak koupíš o 40 % levněji.','This one is heavily guarded. Pull it off and you steal the keys – then the ride costs 40 % less.'):tl('Když to zvládneš, auto je tvoje zadarmo.','Pull it off and the ride is yours for free.')}</p>
-   <div class="vsrow"><span>${tl('Příkladů','Problems')}</span><b>10</b></div><div class="vsrow"><span>${tl('Smíš chybovat','Mistakes allowed')}</span><b>2×</b></div>
+   <p class="hzt">${top?tl('Tohle je moc hlídané auto. Když všech 10 spočítáš bez chyby, ukradneš klíčky a auto pak koupíš o 40 % levněji.','This one is heavily guarded. Pull it off and you steal the keys – then the ride costs 40 % less.'):tl('Spočítej všech 10 bez jediné chyby a auto je tvoje zadarmo.','Get all 10 right with no mistakes and the ride is yours for free.')}</p>
+   <div class="vsrow"><span>${tl('Příkladů','Problems')}</span><b>10</b></div><div class="vsrow"><span>${tl('Smíš chybovat','Mistakes allowed')}</span><b>0×</b></div>
    <div class="hzw">${tl('Dostaneš to, co ti nejde:','You get what you struggle with:')} <b>${W.map(t=>esc(TL[t]||t)).join(', ')}</b></div>
    <button type="button" class="btn" data-hzgo="${id}">${tl('Jdu do toho','Let’s do it')}</button><button type="button" class="btn ghost" data-cancel="1">${tl('Zpět','Back')}</button>
    <p class="small vsmsg">${tl('Jeden pokus denně.','One attempt per day.')}</p></div>`;
@@ -1505,15 +1505,15 @@ function hzStart(id){vClose();const W=hzWeak(),w=[4,3,3],list=[];W.forEach((t,i)
 function hzNext(){if(!HZ)return;if(HZ.i>=HZ.list.length){hzEnd(true);return}
   const c=cfg(kid);const p=gen(HZ.list[HZ.i],c);cur=p;cur.src=null;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
   $('#ptype').textContent=(TL[p.t]||'').toUpperCase();$('#pcta').textContent=CTA[p.t]||tl('Spočítej to!','Solve it!');setPrompt(cur.hint||HINT[p.t]||'','');padMode();drawStage();hud()}
-function hzHud(){$('#pcnt').textContent=tl('KRÁDEŽ','HEIST')+' · '+Math.min(HZ.i+1,10)+'/10';$('#pstars').innerHTML=`<span class="hzm">${tl('CHYBY','MISTAKES')} ${HZ.miss}/2</span>`}
+function hzHud(){$('#pcnt').textContent=tl('KRÁDEŽ','HEIST')+' · '+Math.min(HZ.i+1,10)+'/10';$('#pstars').innerHTML=`<span class="hzm">${tl('BEZ CHYBY','NO MISTAKES')}</span>`}
 function hzAnswer(ok,v){if(!HZ)return;locked=true;
   if(ok){HZ.ok++;drawStage('ok');setPrompt('<b style="color:var(--ok)">'+tl('Správně!','Correct!')+'</b>','');setTimeout(()=>{if(!HZ)return;HZ.i++;hzNext()},650);return}
   HZ.miss++;while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}typed='';drawStage();hud();
   setPrompt(tl('Správně je: ','Correct: ')+'<b>'+esc(solved())+'</b>','pgfb');
-  setTimeout(()=>{if(!HZ)return;if(HZ.miss>2){hzEnd(false);return}HZ.i++;hzNext()},2300)}
+  setTimeout(()=>{if(!HZ)return;hzEnd(false)},2300)}
 function hzEnd(ok,quit){const H=HZ;HZ=null;cur=null;if(!H)return;const v=VEH.find(x=>x.id===H.v),top=HZ_TOP.includes(H.v);ev(ok?'kradez_ok':'kradez_fail',H.v+' chyby '+H.miss+(quit?' (utekl)':''));
   show('shop');shopPaint();
-  if(!ok){hzPop(v,false,quit?tl('Utekl jsi z akce. Další pokus zítra.','You bailed on the job. Try again tomorrow.'):tl('Moc chyb – policie tě vyrušila. Auto zůstává v salonu, zkus to zítra.','Too many mistakes – the cops showed up. The ride stays in the shop, try again tomorrow.'));return}
+  if(!ok){hzPop(v,false,quit?tl('Utekl jsi z akce. Další pokus zítra.','You bailed on the job. Try again tomorrow.'):tl('Jedna chyba a spustil se alarm. Auto zůstává v salonu, zkus to zítra.','One mistake set off the alarm. The ride stays in the shop, try again tomorrow.'));return}
   const item=top?'keys_'+H.v:H.v;
   if(!hasGS()){hzPop(v,false,tl('Krádež se nepovedla uložit – jsi offline.','Could not save the heist – you are offline.'));return}
   google.script.run.withSuccessHandler(w=>{walSet(kid,w);shopPaint();if(top)hzPop(v,true,tl('Máš klíčky! Auto teď stojí o 40 % míň – '+money(vPrice(v))+'.','You have the keys! The ride now costs 40 % less – '+money(vPrice(v))+'.'));else shopCelebrate(v)})
